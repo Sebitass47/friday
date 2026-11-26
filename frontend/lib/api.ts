@@ -284,6 +284,8 @@ export async function createTask(data: {
   is_event?: boolean
   due_date?: string | null
   due_time?: string | null
+  end_date?: string | null
+  end_time?: string | null
   location?: string | null
   is_starred?: boolean
   recurrence?: string | null
@@ -300,6 +302,8 @@ export async function updateTask(id: string, data: Partial<{
   is_event: boolean
   due_date: string | null
   due_time: string | null
+  end_date: string | null
+  end_time: string | null
   location: string | null
   is_starred: boolean
   is_completed: boolean

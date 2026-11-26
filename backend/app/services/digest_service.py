@@ -39,7 +39,7 @@ def _day(d: date) -> str:
 def _items(db: Session, user_id: UUID, frm: date, to: date) -> Tuple[List[Task], List[Task]]:
     rows = (
         db.query(Task)
-        .filter(task_service._access(db, user_id), Task.due_date >= frm, Task.due_date <= to)
+        .filter(task_service._access(db, user_id), task_service._last_day() >= frm, Task.due_date <= to)
         .order_by(Task.due_date, Task.due_time)
         .all()
     )
@@ -83,7 +83,7 @@ def _compose(db: Session, user_id: UUID, kind: str, today: date) -> Tuple[str, L
         events, todos = _items(db, user_id, frm, to)
         title = "🗓️ Tu semana en FRIDAY"
         if events:
-            shown = " · ".join(f"{_day(e.due_date)} {e.title}" for e in events[:3])
+            shown = " · ".join(f"{_day(max(e.due_date, frm))} {e.title}" for e in events[:3])
             more = f" (+{len(events) - 3})" if len(events) > 3 else ""
             lines.append(("events", f"📅 {_plural(len(events), 'evento', 'eventos')}: {shown}{more}"))
         if todos:
@@ -101,7 +101,7 @@ def _compose(db: Session, user_id: UUID, kind: str, today: date) -> Tuple[str, L
     else:
         weekend_end = today + timedelta(days=2)
         events, todos = _items(db, user_id, today, weekend_end)
-        today_events = [e for e in events if e.due_date == today]
+        today_events = [e for e in events if e.due_date <= today <= (e.end_date or e.due_date)]
         today_todos = [t for t in todos if t.due_date == today]
         title = "🎉 ¡Es viernes!"
         if today_events or today_todos:

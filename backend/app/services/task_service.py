@@ -16,6 +16,44 @@ def _access(db: Session, user_id: UUID):
     return or_(Task.user_id == user_id, Task.id.in_(share_service.shared_resource_ids(db, user_id, RESOURCE_TASK)))
 
 
+def _last_day():
+    """SQL: the day an item ends (multi-day events) or happens."""
+    return func.coalesce(Task.end_date, Task.due_date)
+
+
+def _normalize_span(task: Task) -> None:
+    """Keep start/end coherent. Raises ValueError when the end comes before the start."""
+    if not task.is_event or not task.due_date:
+        task.end_date = None
+        task.end_time = None
+        return
+    if task.end_date:
+        if task.end_date < task.due_date:
+            raise ValueError("La fecha final no puede ser antes de la inicial")
+        if task.end_date == task.due_date:
+            task.end_date = None
+    if task.end_date:
+        # Multi-day events are all-day
+        task.due_time = None
+        task.end_time = None
+    elif not task.due_time:
+        task.end_time = None
+    elif task.end_time and task.end_time <= task.due_time:
+        raise ValueError("La hora final debe ser después de la inicial")
+
+
+def _shift_end(task: Task, changes: dict, old_date: Optional[date], old_time: Optional[time]) -> None:
+    """Moving only the start keeps the duration (e.g. the assistant changing just the date or time)."""
+    if "end_date" not in changes and task.end_date and old_date and task.due_date:
+        task.end_date = task.end_date + (task.due_date - old_date)
+    if "end_time" not in changes and task.end_time and old_time and task.due_time and task.due_time != old_time:
+        base = date(2000, 1, 1)
+        moved = datetime.combine(base, task.end_time) + (
+            datetime.combine(base, task.due_time) - datetime.combine(base, old_time)
+        )
+        task.end_time = moved.time() if moved.date() == base and moved.time() > task.due_time else None
+
+
 def get_tasks(
     db: Session,
     user_id: UUID,
@@ -33,7 +71,7 @@ def get_tasks(
     if label:
         q = q.filter(Task.label == label)
     if date_from:
-        q = q.filter(Task.due_date >= date_from)
+        q = q.filter(_last_day() >= date_from)
     if date_to:
         q = q.filter(Task.due_date <= date_to)
     if search:
@@ -61,6 +99,7 @@ def get_task(db: Session, task_id: UUID, user_id: UUID) -> Optional[Task]:
 
 def create_task(db: Session, data: TaskCreate, user_id: UUID) -> Task:
     task = Task(user_id=user_id, **data.model_dump())
+    _normalize_span(task)
     db.add(task)
     db.commit()
     db.refresh(task)
@@ -72,8 +111,12 @@ def update_task(db: Session, task_id: UUID, data: TaskUpdate, user_id: UUID) -> 
     if not task:
         return None
     was_completed = task.is_completed
-    for field, value in data.model_dump(exclude_unset=True).items():
+    old_date, old_time = task.due_date, task.due_time
+    changes = data.model_dump(exclude_unset=True)
+    for field, value in changes.items():
         setattr(task, field, value)
+    _shift_end(task, changes, old_date, old_time)
+    _normalize_span(task)
     if not task.is_event and task.is_completed != was_completed:
         if task.is_completed:
             activity_service.log(db, user_id, TASK_DONE, task.id, task.due_date)
@@ -248,6 +291,8 @@ def _advance_recurring_task(task: Task) -> None:
         delta = timedelta(days=1) if task.recurrence == 'daily' else timedelta(weeks=1)
         if task.due_date:
             task.due_date = task.due_date + delta
+        if task.end_date:
+            task.end_date = task.end_date + delta
         if task.reminder_at:
             task.reminder_at = task.reminder_at + delta
 
@@ -265,6 +310,8 @@ def _advance_recurring_task(task: Task) -> None:
             task.reminder_at = new_local.astimezone(timezone.utc)
 
         if new_due:
+            if task.end_date:
+                task.end_date = new_due + (task.end_date - task.due_date)
             task.due_date = new_due
 
     # Reset all notification flags for the next occurrence

@@ -250,14 +250,24 @@ Endpoints: `GET/PUT /digest/settings`, `GET /digest/preview?kind=` (resumen comp
 
 ### Eventos (`/events`)
 
-Lista de eventos tipo calendario. Mismo diseño que `/recordatorios` pero para cosas con fecha fija (citas, reuniones, etc.). **No tiene endpoint propio en el backend** — reutiliza la API de tareas (`/tasks/`) filtrando por `is_event=true`.
+Calendario de eventos. **No tiene endpoint propio en el backend**: reutiliza la API de tareas (`/tasks/`) con `is_event=true`. Dos vistas con el selector **Mes / Lista** (default Mes). El diseño lo aprobó Sebastian sobre un prototipo (inspirado en un reel de un iPhone plegable): no lo cambies sin pedírselo.
 
-**Funcionalidades:**
-- Crear eventos con título, etiqueta, fecha, hora, "Todo el día", ubicación y notas
-- Lista agrupada por: Pasados, Hoy, Mañana, Próximamente, Sin fecha
-- Push notifications automáticas 3 días, 1 día y 1 hora antes (sin configuración manual)
-- Filtro por etiqueta y búsqueda
-- Los eventos no se marcan como completados, solo se archivan en "Pasados"
+**Vista Mes** (`components/calendar/`: `MonthCalendar.tsx`, `DayThread.tsx`, `utils.ts`, `calendar.module.css`):
+- Paleta **neón** por etiqueta (`NEON` en `utils.ts`; la vista Lista conserva sus colores). Semana empieza en lunes; flechas, botón Hoy y swipe para cambiar de mes
+- Días de un solo evento = cuadrito redondeado relleno (dividido en diagonal si hay varios colores) + contador
+- Eventos de varios días = **un solo bloque "suave" por semana** (relleno claro + borde neón, sin cortes entre días; la orilla queda recta si continúa en otra semana; máximo 2 apilados). Se probaron barras tintadas por celda, cinta delgada, línea y marco: no los vuelvas a proponer
+- Al tocar un día, su cronograma estilo **"Hilo"**: arriba los de todo el día / varios días ("Día 3 de 10"), luego los de hora con "Ahora", huecos libres y "se empalma" (huecos, duración y "en curso" solo si hay hora de fin)
+- Responsive por **container queries** (el ancho del calendario, no de la ventana): angosto = mes arriba y día abajo; ≥680px lado a lado; ≥960px el mes llena la pantalla y cada celda muestra hora y nombre. En el CSS el bloque de ≥960px **debe quedar al final** o las reglas base le ganan
+- Los eventos sin fecha salen en una sección "Sin fecha" debajo
+
+**Vista Lista:** hero, buscador, filtros por etiqueta y fecha, grupos (Pasados, Hoy, Mañana, Esta semana…); un evento en curso cuenta como Hoy y solo es pasado cuando termina.
+
+**Formulario:** el botón **+** lo abre directo (modal centrado; hoja desde abajo en celular) con **Desde / Hasta** prellenados con el día seleccionado (no volver al flujo de "elige primero los días en el calendario"). Mover "Desde" conserva la duración. Varios días = todo el día; en un solo día, hora de inicio y fin (opcional).
+
+**Datos:** `tasks.end_date` (solo si dura varios días) y `tasks.end_time` (solo un día con hora), migración 0030. `task_service._normalize_span` lo valida (400 si el fin es antes del inicio) y siempre los vacía en recordatorios; si se mueve solo el inicio, el fin se recorre. `date_from`, el resumen semanal, "Próximos 7 días" del Inicio y el contexto del asistente toman en cuenta los eventos en curso; el asistente crea eventos con `end_date`/`end_time` (todavía no los edita directamente).
+
+- Push notifications automáticas 3 días, 1 día y 1 hora antes del **inicio**
+- Los eventos no se marcan como completados
 
 ---
 
@@ -302,6 +312,7 @@ Todos requieren `Authorization: Bearer <token>` excepto `/auth/register` y `/aut
 | `expenses` | gastos diarios; `payment_method`: `cash / debit / credit / savings`; crédito tiene `credit_statement_month/year`; savings descuenta de la cuenta de ahorro pero NO del disponible del mes |
 | `incomes` | ingresos puntuales (no el fijo mensual); tienen `account_id` opcional: si es cuenta de ahorro NO cuenta para disponible, si es débito/null SÍ cuenta |
 | `credit_payments` | registro de pagos de tarjeta por `statement_month/year` |
+| `tasks` | recordatorios y eventos (`is_event`); `due_date`/`due_time` es el inicio y `end_date`/`end_time` el fin (solo eventos) |
 | `push_subscriptions` | endpoint VAPID por usuario, para notificaciones push |
 | `notes` | título, contenido, etiqueta, color (string key), is_pinned; FK a users |
 | `habits` | nombre, color (hex), `days_of_week` ("0,1,2,3,4", 0=Lun), FK a users |
@@ -319,7 +330,7 @@ Todos requieren `Authorization: Bearer <token>` excepto `/auth/register` y `/aut
 | `digest_settings` | un registro por usuario: `enabled`, `sunday_on/hour`, `friday_on/hour`, `last_sent_key` |
 | `habit_logs` | FK a habits, date (Date); constraint unique (habit_id, date) — un log por hábito por día |
 
-Migraciones numeradas `0001`–`0028` en `backend/alembic/versions/`.
+Migraciones numeradas `0001`–`0030` en `backend/alembic/versions/`.
 
 **Zona horaria:** los contenedores corren en UTC. Nunca uses `date.today()` en el backend; usa `today_local()` de `app/core/clock.py` (America/Mexico_City). Si no, después de las 18:00 hora MX el backend ya cree que es el día siguiente (y puede saltar de ciclo).
 
@@ -342,7 +353,7 @@ frontend/
 │   ├── dashboard/page.tsx          # App principal de finanzas (~1200 líneas)
 │   ├── simulador/page.tsx          # Simulador MSI (página legacy, el simulador ya vive en /dashboard)
 │   ├── recordatorios/page.tsx      # Recordatorios
-│   ├── events/page.tsx             # Eventos (reutiliza API de tasks con is_event)
+│   ├── events/page.tsx             # Eventos: calendario + lista (reutiliza API de tasks con is_event)
 │   ├── focus/page.tsx              # Espacio Focus (Three.js, Pomodoro, sonidos)
 │   ├── notas/page.tsx              # Notas con colores
 │   ├── habitos/page.tsx            # Tracker semanal de hábitos
@@ -367,6 +378,7 @@ frontend/
 │   ├── CobroForm.tsx               # Registrar un cobro (alguien te pagó)
 │   ├── DigestControls.tsx          # Campana + botón "Resumen" (días configurados) + modal del resumen completo
 │   ├── DigestSettings.tsx          # Modal de ajustes del resumen semanal (lo controla DigestControls)
+│   ├── calendar/                   # Calendario de Eventos: MonthCalendar, DayThread, utils, CSS module
 │   ├── ShareSection.tsx            # Selector para compartir (personas, sugeridos, correo)
 │   ├── CycleSummaryCard.tsx        # Resumen del ciclo (disponible + desglose de ingresos/compromisos/gastos)
 │   ├── QuickTransactionFAB.tsx     # Botón flotante para registrar transacción rápida

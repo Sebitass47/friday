@@ -279,8 +279,10 @@ export default function HomePage() {
     return events
       .filter(e => {
         if (!e.due_date) return false
-        const d = new Date(e.due_date + 'T00:00:00')
-        return d >= today && d <= in7
+        // multi-day events stay listed while they are still going on
+        const start = new Date(e.due_date + 'T00:00:00')
+        const end = new Date((e.end_date ?? e.due_date) + 'T00:00:00')
+        return end >= today && start <= in7
       })
       .sort((a, b) => {
         const aKey = (a.due_date ?? '') + (a.due_time ?? '99:99')
@@ -428,12 +430,12 @@ export default function HomePage() {
                   <div key={e.id} className="flex items-center gap-3">
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0"
                       style={{ background: 'rgba(107,70,229,0.15)', color: isDark ? '#af9bff' : '#6B46E5' }}>
-                      {e.due_date ? relDay(e.due_date) : '—'}
+                      {e.due_date ? relDay(e.due_date < todayISO() ? todayISO() : e.due_date) : '—'}
                     </span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm truncate" style={{ color: txt(0.8) }}>{e.title}</p>
                       <span className="text-[10px] flex items-center gap-0.5" style={{ color: txtMuted }}>
-                        <Clock size={9} />{e.due_time ? e.due_time.slice(0, 5) : 'Todo el día'}
+                        <Clock size={9} />{e.end_date ? `Hasta el ${e.end_date.split('-').reverse().join('/')}` : e.due_time ? e.due_time.slice(0, 5) : 'Todo el día'}
                       </span>
                     </div>
                   </div>

@@ -115,6 +115,8 @@ def _task_ctx(t: Any) -> Dict[str, Any]:
         out["fecha"] = t.due_date.isoformat()
     if t.due_time:
         out["hora"] = t.due_time.strftime("%H:%M")
+    if t.end_date:
+        out["hasta"] = t.end_date.isoformat()
     return out
 
 
@@ -350,6 +352,8 @@ def _tools() -> List[Dict[str, Any]]:
                     "title": {"type": "string"},
                     "date": {"type": "string", "description": "YYYY-MM-DD"},
                     "time": {"type": "string", "description": "HH:MM, omitir si es todo el día"},
+                    "end_date": {"type": "string", "description": "YYYY-MM-DD, último día; solo si dura varios días (vacaciones, viaje, congreso)"},
+                    "end_time": {"type": "string", "description": "HH:MM en que termina; solo si el usuario la dice"},
                     "location": {"type": "string"},
                     "label": {"type": "string"},
                     "notes": {"type": "string"},
@@ -691,8 +695,23 @@ def normalize(db: Session, user_id: UUID, kind: str, args: Dict[str, Any]) -> Di
         }
         if is_event:
             clean_args["location"] = _clean(args.get("location"), 120) or None
+            last = _date(args.get("end_date")) if args.get("end_date") else None
+            if last and last < due:
+                raise ValueError("La fecha final no puede ser antes de la inicial")
+            if last == due:
+                last = None
+            if last:
+                tm = None  # multi-day events are all-day
+                clean_args["time"] = None
+            until = _time(args.get("end_time")) if tm else None
+            if until and until <= tm:
+                until = None
+            clean_args["end_date"] = last.isoformat() if last else None
+            clean_args["end_time"] = until.strftime("%H:%M") if until else None
         lines = []
-        if due:
+        if is_event and clean_args.get("end_date"):
+            lines.append(f"Del {due.strftime('%d/%m/%Y')} al {last.strftime('%d/%m/%Y')}")
+        elif due:
             lines.append(f"{due.strftime('%d/%m/%Y')}" + (f" · {tm.strftime('%H:%M')}" if tm else (" · todo el día" if is_event else "")))
         elif not is_event:
             lines.append("Sin fecha")
@@ -935,6 +954,8 @@ def execute(db: Session, user_id: UUID, action: Dict[str, Any]) -> Dict[str, Any
         tm = time.fromisoformat(a["time" if is_event else "due_time"]) if a.get("time" if is_event else "due_time") else None
         data = TaskCreate(
             title=a["title"], notes=a.get("notes"), label=a.get("label"), is_event=is_event,
+            end_date=date.fromisoformat(a["end_date"]) if is_event and a.get("end_date") else None,
+            end_time=time.fromisoformat(a["end_time"]) if is_event and a.get("end_time") else None,
             due_date=due, due_time=tm, location=a.get("location") if is_event else None,
             reminder_at=datetime.combine(due, tm) if (not is_event and due and tm) else None,
         )

@@ -220,6 +220,8 @@ export interface Task {
   is_event: boolean
   due_date: string | null
   due_time: string | null
+  end_date: string | null  // events spanning several days
+  end_time: string | null  // timed single-day events
   location: string | null
   is_starred: boolean
   is_completed: boolean

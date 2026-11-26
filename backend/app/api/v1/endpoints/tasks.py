@@ -34,7 +34,10 @@ def create_task(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return task_service.create_task(db, data, current_user.id)
+    try:
+        return task_service.create_task(db, data, current_user.id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/{task_id}", response_model=TaskResponse)
@@ -56,7 +59,11 @@ def update_task(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    task = task_service.update_task(db, task_id, data, current_user.id)
+    try:
+        task = task_service.update_task(db, task_id, data, current_user.id)
+    except ValueError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
     if not task:
         raise HTTPException(status_code=404, detail="Tarea no encontrada")
     return task

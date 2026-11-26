@@ -45,6 +45,8 @@ class TaskCreate(BaseModel):
     is_event: bool = False
     due_date: Optional[date] = None
     due_time: Optional[time] = None
+    end_date: Optional[date] = None
+    end_time: Optional[time] = None
     location: Optional[str] = None
     is_starred: bool = False
     recurrence: Optional[str] = None
@@ -64,6 +66,8 @@ class TaskUpdate(BaseModel):
     is_event: Optional[bool] = None
     due_date: Optional[date] = None
     due_time: Optional[time] = None
+    end_date: Optional[date] = None
+    end_time: Optional[time] = None
     location: Optional[str] = None
     is_starred: Optional[bool] = None
     is_completed: Optional[bool] = None
@@ -86,6 +90,8 @@ class TaskResponse(BaseModel):
     is_event: bool
     due_date: Optional[date]
     due_time: Optional[time]
+    end_date: Optional[date]
+    end_time: Optional[time]
     location: Optional[str]
     is_starred: bool
     is_completed: bool

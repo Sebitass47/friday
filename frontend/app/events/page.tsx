@@ -5,6 +5,10 @@ import AppLayout from '@/components/layout/AppLayout'
 import { getTasks, createTask, updateTask, deleteTask, getMe, shareResource } from '@/lib/api'
 import type { Task, User, SharedUser } from '@/lib/types'
 import ShareSection from '@/components/ShareSection'
+import MonthCalendar from '@/components/calendar/MonthCalendar'
+import DayThread from '@/components/calendar/DayThread'
+import calendarStyles from '@/components/calendar/calendar.module.css'
+import { lastDay, isMultiDay, occursOn, parseISO, daysBetween } from '@/components/calendar/utils'
 import { Search, Plus, X, Trash2, MapPin, Clock, Calendar, AlarmClock, CalendarDays, History, ChevronDown, ChevronUp, Users } from 'lucide-react'
 import { DateInput } from '@/components/ui/date-input'
 import { cn } from '@/lib/utils'
@@ -70,8 +74,8 @@ function groupEvents(events: Task[]): { label: string; events: Task[] }[] {
 
   for (const e of events) {
     if (!e.due_date) { noDate.push(e); continue }
-    if (e.due_date < tod) { past.push(e); continue }
-    if (e.due_date === tod) { todayEvs.push(e); continue }
+    if (lastDay(e) < tod) { past.push(e); continue }
+    if (e.due_date <= tod) { todayEvs.push(e); continue }
     if (e.due_date === tom) { tomEvs.push(e); continue }
     if (e.due_date <= endOfWeek) { thisWeek.push(e); continue }
     if (e.due_date <= endOfMonth) { thisMonth.push(e); continue }
@@ -102,6 +106,7 @@ function groupEvents(events: Task[]): { label: string; events: Task[] }[] {
 interface PanelProps {
   event: Task | null
   creating: boolean
+  initialDate: string
   onClose: () => void
   onSave: (data: Parameters<typeof createTask>[0], shareEmails: string[]) => Promise<void>
   meId?: string
@@ -111,16 +116,29 @@ interface PanelProps {
   onDelete: (id: string) => Promise<void>
 }
 
-function EventPanel({ event, creating, onClose, onSave, meId, onSharedChange, onLeft, onUpdate, onDelete }: PanelProps) {
+function EventPanel({ event, creating, initialDate, onClose, onSave, meId, onSharedChange, onLeft, onUpdate, onDelete }: PanelProps) {
   const [title, setTitle] = useState(event?.title ?? '')
   const [label, setLabel] = useState<string | null>(event?.label ?? null)
-  const [dueDate, setDueDate] = useState(event?.due_date ?? '')
+  const [dueDate, setDueDate] = useState(event?.due_date ?? (creating ? initialDate : ''))
+  const [endDate, setEndDate] = useState(event ? lastDay(event) : initialDate)
+  const [endTime, setEndTime] = useState(event?.end_time?.slice(0, 5) ?? '')
+  const [error, setError] = useState('')
   const [dueTime, setDueTime] = useState(event?.due_time?.slice(0, 5) ?? '')
   const [allDay, setAllDay] = useState(!event?.due_time)
   const [location, setLocation] = useState(event?.location ?? '')
   const [notes, setNotes] = useState(event?.notes ?? '')
   const [saving, setSaving] = useState(false)
   const [pendingShare, setPendingShare] = useState<SharedUser[]>([])
+
+  const severalDays = !!dueDate && endDate > dueDate
+
+  // Moving the start keeps how many days the event lasts
+  function changeStart(v: string) {
+    const length = dueDate && endDate > dueDate ? daysBetween(dueDate, endDate) : 0
+    setDueDate(v)
+    setEndDate(v ? addDays(v, length) : '')
+    setError('')
+  }
 
   const panelLabel = 'text-[11px] font-extrabold text-black/30 dark:text-white/30 uppercase tracking-widest mb-2'
   const panelInput = 'w-full text-[13px] bg-black/[0.04] dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-black/80 dark:text-white/80 placeholder-black/30 dark:placeholder-white/20 outline-none focus:border-black/40 dark:focus:border-white/40 transition-colors'
@@ -132,7 +150,9 @@ function EventPanel({ event, creating, onClose, onSave, meId, onSharedChange, on
       label,
       is_event: true,
       due_date: dueDate || null,
-      due_time: allDay ? null : (dueTime || null),
+      due_time: allDay || severalDays ? null : (dueTime || null),
+      end_date: severalDays ? endDate : null,
+      end_time: allDay || severalDays || !dueTime ? null : (endTime || null),
       location: location.trim() || null,
       reminder_at: null,
       remind_day_before: false,
@@ -140,16 +160,21 @@ function EventPanel({ event, creating, onClose, onSave, meId, onSharedChange, on
   }
 
   async function handleSave() {
-    if (!title.trim()) return
+    if (!title.trim() || saving) return
+    if (dueDate && endDate && endDate < dueDate) { setError('La fecha final no puede ser antes de la inicial'); return }
+    if (!allDay && !severalDays && dueTime && endTime && endTime <= dueTime) { setError('La hora final debe ser después de la inicial'); return }
+    setError('')
     setSaving(true)
     try {
       if (creating) await onSave(buildPayload(), pendingShare.map(p => p.email))
       else if (event) await onUpdate(event.id, buildPayload())
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar')
     } finally { setSaving(false) }
   }
 
   return (
-    <div className="flex flex-col bg-white dark:bg-[#141414] rounded-t-2xl lg:rounded-none border-t border-black/[0.06] dark:border-white/[0.08] lg:border-t-0 lg:border-l lg:h-full lg:w-80 lg:min-w-[300px] max-h-[88dvh] lg:max-h-none" style={{ fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif" }}>
+    <div className="flex flex-col bg-white dark:bg-[#141414] rounded-t-2xl sm:rounded-2xl border border-black/[0.06] dark:border-white/[0.08] w-full sm:w-[420px] max-h-[88dvh] overflow-hidden shadow-2xl" style={{ fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif" }}>
       <div className="flex items-center justify-between px-4 py-3 border-b border-black/[0.06] dark:border-white/[0.08]">
         <span className="text-[14px] font-bold text-black/80 dark:text-white/80">{creating ? 'Nuevo evento' : 'Editar evento'}</span>
         <div className="flex gap-1">
@@ -193,30 +218,49 @@ function EventPanel({ event, creating, onClose, onSave, meId, onSharedChange, on
           </div>
         </div>
 
-        {/* Date */}
-        <div>
-          <p className={panelLabel}>Fecha</p>
-          <DateInput value={dueDate} onChange={setDueDate} />
+        {/* Dates */}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="min-w-0">
+            <p className={panelLabel}>Desde</p>
+            <DateInput value={dueDate} onChange={changeStart} />
+          </div>
+          <div className="min-w-0">
+            <p className={panelLabel}>Hasta</p>
+            <DateInput value={endDate} onChange={v => { setEndDate(v); setError('') }} />
+          </div>
         </div>
 
-        {/* Time */}
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <p className={panelLabel + ' mb-0'}>Hora</p>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <div
-                onClick={() => setAllDay(v => !v)}
-                className={cn('w-8 h-4 rounded-full transition-colors relative cursor-pointer', allDay ? 'bg-neutral-800 dark:bg-neutral-500' : 'bg-black/10 dark:bg-white/10')}
-              >
-                <div className={cn('absolute top-0.5 w-3 h-3 bg-white rounded-full transition-all', allDay ? 'left-4' : 'left-0.5')} />
+        {/* Time (multi-day events are all-day) */}
+        {severalDays ? (
+          <p className="text-xs font-semibold text-black/50 dark:text-white/50">{daysBetween(dueDate, endDate) + 1} días, todo el día</p>
+        ) : (
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <p className={panelLabel + ' mb-0'}>Hora</p>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <div
+                  onClick={() => setAllDay(v => !v)}
+                  className={cn('w-8 h-4 rounded-full transition-colors relative cursor-pointer', allDay ? 'bg-neutral-800 dark:bg-neutral-500' : 'bg-black/10 dark:bg-white/10')}
+                >
+                  <div className={cn('absolute top-0.5 w-3 h-3 bg-white rounded-full transition-all', allDay ? 'left-4' : 'left-0.5')} />
+                </div>
+                <span className="text-xs text-black/50 dark:text-white/50">Todo el día</span>
+              </label>
+            </div>
+            {!allDay && (
+              <div className="grid grid-cols-2 gap-2">
+                <label className="min-w-0 text-[11px] font-semibold text-black/40 dark:text-white/40">
+                  Empieza
+                  <input type="time" value={dueTime} onChange={e => { setDueTime(e.target.value); setError('') }} className={cn(panelInput, 'mt-1')} />
+                </label>
+                <label className="min-w-0 text-[11px] font-semibold text-black/40 dark:text-white/40">
+                  Termina (opcional)
+                  <input type="time" value={endTime} onChange={e => { setEndTime(e.target.value); setError('') }} className={cn(panelInput, 'mt-1')} />
+                </label>
               </div>
-              <span className="text-xs text-black/50 dark:text-white/50">Todo el día</span>
-            </label>
+            )}
           </div>
-          {!allDay && (
-            <input type="time" value={dueTime} onChange={e => setDueTime(e.target.value)} className={panelInput} />
-          )}
-        </div>
+        )}
 
         {/* Location */}
         <div>
@@ -270,6 +314,7 @@ function EventPanel({ event, creating, onClose, onSave, meId, onSharedChange, on
       </div>
 
       <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08]">
+        {error && <p role="alert" className="mb-2 text-xs font-semibold text-red-500">{error}</p>}
         <button
           onClick={handleSave}
           disabled={!title.trim() || saving}
@@ -288,7 +333,7 @@ function EventCard({ event, onClick }: { event: Task; onClick: () => void }) {
   const d = event.due_date ? new Date(event.due_date + 'T12:00:00') : null
   const day = d?.getDate()
   const month = d ? MONTHS_ES[d.getMonth()] : null
-  const isPast = event.due_date ? event.due_date < today() : false
+  const isPast = event.due_date ? lastDay(event) < today() : false
   const accentColor = event.label ? LABEL_HEX[event.label] : undefined
 
   return (
@@ -323,6 +368,11 @@ function EventCard({ event, onClick }: { event: Task; onClick: () => void }) {
           {event.title}
         </p>
         <div className="flex items-center gap-3 mt-0.5 flex-wrap">
+          {isMultiDay(event) && (
+            <span className="flex items-center gap-1 text-[12px] font-bold text-black/40 dark:text-white/35">
+              <CalendarDays size={11} /> hasta el {lastDay(event).split('-').reverse().join('/')}
+            </span>
+          )}
           {event.due_time && (
             <span className="flex items-center gap-1 text-[12px] font-bold text-black/40 dark:text-white/35">
               <Clock size={11} /> {event.due_time.slice(0, 5)}
@@ -364,6 +414,29 @@ export default function EventsPage() {
   const [panelEvent, setPanelEvent] = useState<Task | null>(null)
   const [panelOpen, setPanelOpen] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [view, setView] = useState<'month' | 'list'>('month')
+  const [selectedDay, setSelectedDay] = useState<string>(() => today())
+  const [month, setMonth] = useState<{ y: number; m: number }>(() => ({ y: new Date().getFullYear(), m: new Date().getMonth() }))
+  const [now, setNow] = useState<Date>(() => new Date())
+
+  // keeps the "now" marker moving
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  function showDay(day: string) {
+    const d = parseISO(day)
+    setSelectedDay(day)
+    setMonth({ y: d.getFullYear(), m: d.getMonth() })
+  }
+
+  function changeMonth(y: number, m: number) {
+    const current = today()
+    const first = localDate(new Date(y, m, 1))
+    setMonth({ y, m })
+    setSelectedDay(current.slice(0, 7) === first.slice(0, 7) ? current : first)
+  }
 
   useEffect(() => { getMe().then(setMe).catch(() => {}) }, [])
 
@@ -383,7 +456,11 @@ export default function EventsPage() {
     if (openedRef.current || allEvents.length === 0) return
     const id = new URLSearchParams(window.location.search).get('open')
     const item = id ? allEvents.find(t => t.id === id) : undefined
-    if (item) { openedRef.current = true; openEdit(item) }
+    if (item) {
+      openedRef.current = true
+      if (item.due_date) showDay(item.due_date)
+      openEdit(item)
+    }
   }, [allEvents])
 
   useEffect(() => {
@@ -396,7 +473,7 @@ export default function EventsPage() {
   const filtered = allEvents.filter(e => {
     if (filterLabel && e.label !== filterLabel) return false
     if (search && !e.title.toLowerCase().includes(search.toLowerCase())) return false
-    if (filterDate && e.due_date !== filterDate) return false
+    if (filterDate && !occursOn(e, filterDate)) return false
     return true
   })
 
@@ -410,6 +487,7 @@ export default function EventsPage() {
       try { await shareResource('task', created.id, email) } catch { /* the item exists; sharing can be retried from its panel */ }
     }
     await load(); closePanel()
+    if (data.due_date) showDay(data.due_date)
   }
 
   function handleSharedChange(id: string, sharedWith: SharedUser[]) {
@@ -427,29 +505,86 @@ export default function EventsPage() {
     setAllEvents(es => es.map(e => e.id === id ? updated : e))
     setPanelEvent(updated)
     closePanel()
+    // follow the event only if it moved away from the day on screen
+    if (updated.due_date && !occursOn(updated, selectedDay)) showDay(updated.due_date)
   }
 
   async function handleDelete(id: string) {
     await deleteTask(id); await load(); closePanel()
   }
 
-  const upcoming = allEvents.filter(e => !e.due_date || e.due_date >= today())
+  const upcoming = allEvents.filter(e => !e.due_date || lastDay(e) >= today())
   const dateLabel = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()
 
   // Groups: when date filter active show flat list; otherwise normal groups hiding/showing past
   const hasDateFilter = !!filterDate
-  const eventsForGroups = hasDateFilter ? filtered : filtered.filter(e => showPast || !e.due_date || e.due_date >= today())
-  const pastCount = filtered.filter(e => e.due_date && e.due_date < today()).length
+  const eventsForGroups = hasDateFilter ? filtered : filtered.filter(e => showPast || !e.due_date || lastDay(e) >= today())
+  const pastCount = filtered.filter(e => e.due_date && lastDay(e) < today()).length
   const groups = groupEvents(eventsForGroups)
 
   const anyFilter = !!search || !!filterLabel || !!filterDate
 
   function clearFilters() { setSearch(''); setFilterLabel(null); setFilterDate('') }
 
+  const undated = allEvents.filter(e => !e.due_date)
+
+  const viewSwitch = (
+    <div className="flex justify-end mb-3">
+      <div role="group" aria-label="Vista de eventos" className="flex gap-0.5 p-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.06] border border-black/10 dark:border-white/10">
+        {(['month', 'list'] as const).map(v => (
+          <button
+            key={v}
+            onClick={() => setView(v)}
+            aria-pressed={view === v}
+            className={cn('text-xs font-semibold px-4 py-1.5 rounded-full', view === v ? 'bg-black dark:bg-white text-white dark:text-black' : 'text-black/50 dark:text-white/50')}
+          >
+            {v === 'month' ? 'Mes' : 'Lista'}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+
   return (
     <AppLayout>
-      <div className="flex h-full">
-        <div className="flex-1 min-w-0 overflow-y-auto px-4 py-6 lg:px-8 bg-[radial-gradient(ellipse_80%_50%_at_60%_-10%,rgba(0,0,0,0.03),transparent)] dark:bg-[radial-gradient(ellipse_80%_50%_at_60%_-10%,rgba(255,255,255,0.05),transparent)]">
+      <div className="h-full">
+        {view === 'month' ? (
+          <div className="pb-16">
+            {viewSwitch}
+            <div className={calendarStyles.root}>
+              <div className={calendarStyles.grid}>
+                <MonthCalendar
+                  events={allEvents}
+                  month={month}
+                  selected={selectedDay}
+                  today={localDate(now)}
+                  onMonthChange={changeMonth}
+                  onSelect={showDay}
+                  onToday={() => showDay(today())}
+                  onAdd={openCreate}
+                />
+                <DayThread
+                  events={allEvents}
+                  day={selectedDay}
+                  today={localDate(now)}
+                  nowMinutes={now.getHours() * 60 + now.getMinutes()}
+                  onOpen={openEdit}
+                />
+              </div>
+            </div>
+            {loading && <p className="mt-3 text-sm text-black/40 dark:text-white/40">Cargando...</p>}
+            {undated.length > 0 && (
+              <div className="mt-6">
+                <p className="text-[13px] font-extrabold text-black/30 dark:text-white/30 uppercase tracking-widest mb-2">Sin fecha</p>
+                <div className="space-y-1.5">
+                  {undated.map(e => <EventCard key={e.id} event={e} onClick={() => openEdit(e)} />)}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+        <div className="min-w-0 px-0 py-0 lg:px-4">
+          {viewSwitch}
           {/* Hero */}
           <div className="flex gap-4 mb-6">
             <div className="flex-1 rounded-2xl bg-gradient-to-br from-neutral-800 to-neutral-950 dark:from-white/[0.14] dark:to-white/[0.04] border border-black/10 dark:border-white/10 p-5 flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.25)]">
@@ -591,25 +726,25 @@ export default function EventsPage() {
             </div>
           )}
         </div>
+        )}
 
-        {/* Right panel: bottom sheet on mobile, side panel on desktop */}
+        {/* Form: bottom sheet on mobile, centered modal on bigger screens */}
         {panelOpen && (
-          <>
-            <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={closePanel} />
-            <div className="fixed inset-x-0 bottom-0 z-50 lg:static lg:z-auto lg:inset-auto">
-              <EventPanel
-                event={panelEvent}
-                creating={creating}
-                onClose={closePanel}
-                onSave={handleSave}
-                meId={me?.id}
-                onSharedChange={handleSharedChange}
-                onLeft={handleLeft}
-                onUpdate={handleUpdate}
-                onDelete={handleDelete}
-              />
-            </div>
-          </>
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45" onClick={e => { if (e.target === e.currentTarget) closePanel() }}>
+            <EventPanel
+              key={panelEvent?.id ?? 'new'}
+              event={panelEvent}
+              creating={creating}
+              initialDate={view === 'month' ? selectedDay : today()}
+              onClose={closePanel}
+              onSave={handleSave}
+              meId={me?.id}
+              onSharedChange={handleSharedChange}
+              onLeft={handleLeft}
+              onUpdate={handleUpdate}
+              onDelete={handleDelete}
+            />
+          </div>
         )}
       </div>
     </AppLayout>

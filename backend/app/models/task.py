@@ -17,6 +17,9 @@ class Task(Base):
     is_event = Column(Boolean, default=False, nullable=False)
     due_date = Column(Date, nullable=True)
     due_time = Column(Time, nullable=True)
+    # Events only: end_date is set only when it spans several days; end_time only for timed single-day events
+    end_date = Column(Date, nullable=True)
+    end_time = Column(Time, nullable=True)
     location = Column(String, nullable=True)
     is_starred = Column(Boolean, default=False, nullable=False)
     is_completed = Column(Boolean, default=False, nullable=False)

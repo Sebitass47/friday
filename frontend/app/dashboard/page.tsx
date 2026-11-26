@@ -62,6 +62,9 @@ function ownerOf(e: Expense): { label: string; others: boolean; allOthers: boole
   }
 }
 
+// MSI and savings rows are taller than recurring ones, so their scroll area is taller too
+const listScroll = (thumb: string): React.CSSProperties => ({ maxHeight: '17rem', scrollbarWidth: 'thin', scrollbarColor: `${thumb} transparent` })
+
 const MSI_EMPTY = { name: '', total_amount: 0, monthly_amount: 0, total_installments: 12, remaining_installments: 12, start_date: today(), account_id: null as string | null, is_new_charge: true }
 const GOAL_EMPTY = { name: '', target_amount: 0, current_amount: 0, monthly_contribution: 0 }
 const REC_EMPTY = { name: '', amount: '' as string | number, frequency: 'monthly' as RecurringExpense['frequency'], interval_days: null as number | null, account_id: null as string | null }
@@ -835,8 +838,8 @@ export default function DashboardPage() {
             {activeMsi.length === 0 ? (
               <p className="text-xs text-black/30 dark:text-white/30 py-4 text-center">Sin MSI activos</p>
             ) : (
-              <div className="space-y-3">
-                {activeMsi.slice(0, 5).map(item => {
+              <div className="space-y-3 overflow-y-auto pr-1" style={listScroll('rgba(127,127,127,0.35)')}>
+                {activeMsi.map(item => {
                   const paid = item.total_installments - item.remaining_installments
                   const progress = pct(paid, item.total_installments)
                   const now = new Date()
@@ -877,9 +880,6 @@ export default function DashboardPage() {
                     </div>
                   )
                 })}
-                {activeMsi.length > 5 && (
-                  <p className="text-xs text-black/30 dark:text-white/30 text-center pt-1">+{activeMsi.length - 5} más</p>
-                )}
               </div>
             )}
           </div>
@@ -897,8 +897,8 @@ export default function DashboardPage() {
             {goals.length === 0 ? (
               <p className="text-xs text-black/30 dark:text-white/30 py-4 text-center">Sin metas configuradas</p>
             ) : (
-              <div className="space-y-3.5">
-                {goals.slice(0, 4).map(g => {
+              <div className="space-y-3.5 overflow-y-auto pr-1" style={listScroll('rgba(16,185,129,0.3)')}>
+                {goals.map(g => {
                   const progress = pct(Number(g.current_amount), Number(g.target_amount))
                   const today = new Date()
                   const contributedThisMonth = g.contributed_month === today.getMonth() + 1 && g.contributed_year === today.getFullYear()
@@ -943,9 +943,6 @@ export default function DashboardPage() {
                     </div>
                   )
                 })}
-                {goals.length > 4 && (
-                  <p className="text-xs text-black/30 dark:text-white/30 text-center pt-1">+{goals.length - 4} más</p>
-                )}
               </div>
             )}
           </div>

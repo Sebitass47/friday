@@ -63,6 +63,7 @@ Todo vive en `frontend/app/dashboard/page.tsx` (un archivo grande, ~1200 líneas
 - Tarjetas de crédito — badge de uso con color dinámico (≤33% morado, 33–66% ámbar, >66% rojo), botón "Pagar este mes" que abre modal con monto y nuevo saldo
 - MSI (Meses Sin Intereses) — CRUD completo, botón "Liquidar"
 - Metas de ahorro — CRUD completo, botón "Ahorré este mes" (modal con monto editable)
+- Las listas de MSI, Metas de ahorro y Recurrentes muestran **todos** los elementos dentro de un área con scroll (nunca cortes con `slice` + "+N más")
 - Gastos recurrentes — CRUD completo
 - Cuentas — CRUD completo (débito, ahorro, crédito)
 - Proyección 12 meses — `ProjectionChart.tsx`, gráfica de barras SVG pura (al fondo de la página)

@@ -152,16 +152,22 @@
 :root {
   --surface-0: #FFFFFF; --surface-1: #FFFFFF; --surface-2: #F4F4F5; --surface-side: #FFFFFF;
   --page: #FFFFFF;
+  /* Brand accent (greeting name, assistant button, Notas…): each theme sets its own */
+  --brand-from: #FF6B9D; --brand-to: #6B46E5; --brand-solid: #6B46E5; --brand-on: #FFFFFF;
+  --brand-soft: rgba(107, 70, 229, 0.15); --brand-text: #6B46E5;
   --glow-1: rgba(107, 70, 229, 0.24); --glow-2: rgba(255, 107, 157, 0.2); --glow-3: rgba(59, 130, 246, 0.18);
 }
 .dark {
   --surface-0: #0A0A0A; --surface-1: #141414; --surface-2: #1A1A1A; --surface-side: #0D0D0D;
   --page: var(--surface-0);
+  --brand-text: #AF9BFF;
   --glow-1: rgba(107, 70, 229, 0.32); --glow-2: rgba(255, 107, 157, 0.24); --glow-3: rgba(59, 130, 246, 0.2);
 }
 
 /* Cyberpunk: neon cyan + magenta on deep violet */
 [data-theme="cyberpunk"] {
+  --brand-from: #00F0FF; --brand-to: #FF2BD6; --brand-solid: #00F0FF; --brand-on: #06041A;
+  --brand-soft: rgba(0, 240, 255, 0.15); --brand-text: #00F0FF;
   --color-white: #E6FDFF;
   --surface-0: #0B0720; --surface-1: #150C38; --surface-2: #1B1048; --surface-side: #0E0829;
   --glow-1: rgba(255, 43, 214, 0.32); --glow-2: rgba(0, 240, 255, 0.24); --glow-3: rgba(124, 58, 237, 0.30);
@@ -173,6 +179,8 @@
 }
 /* Midnight: deep blue */
 [data-theme="midnight"] {
+  --brand-from: #60A5FA; --brand-to: #818CF8; --brand-solid: #7AA2FF; --brand-on: #060B1A;
+  --brand-soft: rgba(122, 162, 255, 0.16); --brand-text: #8FB0FF;
   --color-white: #EAF0FF;
   --surface-0: #060B1A; --surface-1: #0C1530; --surface-2: #12204A; --surface-side: #080F22;
   --glow-1: rgba(59, 130, 246, 0.28); --glow-2: rgba(99, 102, 241, 0.22); --glow-3: rgba(14, 165, 233, 0.18);
@@ -185,6 +193,8 @@
 
 /* Forest: emerald on near-black */
 [data-theme="forest"] {
+  --brand-from: #34D399; --brand-to: #14B8A6; --brand-solid: #34D399; --brand-on: #05110B;
+  --brand-soft: rgba(52, 211, 153, 0.16); --brand-text: #5EEAA0;
   --color-white: #E8FFF3;
   --surface-0: #07110D; --surface-1: #0D1F18; --surface-2: #142C23; --surface-side: #0A1612;
   --glow-1: rgba(16, 185, 129, 0.26); --glow-2: rgba(20, 184, 166, 0.20); --glow-3: rgba(34, 197, 94, 0.16);
@@ -196,6 +206,8 @@
 }
 /* Sunset: orange and pink on wine */
 [data-theme="sunset"] {
+  --brand-from: #FF8A5B; --brand-to: #E0457B; --brand-solid: #FF8A5B; --brand-on: #1A0B14;
+  --brand-soft: rgba(255, 138, 91, 0.16); --brand-text: #FFA37E;
   --color-white: #FFF1EA;
   --surface-0: #1A0B14; --surface-1: #26111D; --surface-2: #331828; --surface-side: #1F0D18;
   --glow-1: rgba(255, 106, 60, 0.30); --glow-2: rgba(224, 69, 123, 0.26); --glow-3: rgba(251, 146, 60, 0.18);
@@ -207,6 +219,8 @@
 }
 /* Terminal: phosphor green on black, monospace */
 [data-theme="terminal"] {
+  --brand-from: #00FF66; --brand-to: #00C853; --brand-solid: #00FF66; --brand-on: #000000;
+  --brand-soft: rgba(0, 255, 100, 0.14); --brand-text: #00FF66;
   --color-white: #B6FFCB;
   --surface-0: #000000; --surface-1: #06120A; --surface-2: #0B1D10; --surface-side: #030803;
   --glow-1: rgba(0, 255, 100, 0.10); --glow-2: rgba(0, 160, 80, 0.10); --glow-3: rgba(0, 200, 90, 0.06);
@@ -218,6 +232,8 @@
 }
 /* Revolut: violet and blue on ink */
 [data-theme="revolut"] {
+  --brand-from: #6C47FF; --brand-to: #00A3FF; --brand-solid: #6C47FF; --brand-on: #FFFFFF;
+  --brand-soft: rgba(108, 71, 255, 0.18); --brand-text: #A38BFF;
   --color-white: #FFFFFF;
   --surface-0: #0B0B14; --surface-1: #14141F; --surface-2: #1C1C2B; --surface-side: #0E0E1A;
   --glow-1: rgba(108, 71, 255, 0.34); --glow-2: rgba(0, 163, 255, 0.20); --glow-3: rgba(139, 92, 246, 0.18);
@@ -229,6 +245,8 @@
 }
 /* Magnate: black and gold */
 [data-theme="magnate"] {
+  --brand-from: #F0D68A; --brand-to: #B8860B; --brand-solid: #D4AF37; --brand-on: #0A0805;
+  --brand-soft: rgba(212, 175, 55, 0.16); --brand-text: #E6C463;
   --color-white: #F3E7C9;
   --surface-0: #0A0805; --surface-1: #15110A; --surface-2: #1F1810; --surface-side: #0D0A06;
   --glow-1: rgba(212, 175, 55, 0.22); --glow-2: rgba(150, 100, 20, 0.18); --glow-3: rgba(255, 215, 120, 0.10);
@@ -240,6 +258,8 @@
 }
 /* Sakura: a LIGHT theme. --color-black is the "ink" of light mode (text-black, border-black/10 …) */
 [data-theme="sakura"] {
+  --brand-from: #F472B6; --brand-to: #C2336B; --brand-solid: #C2336B; --brand-on: #FFFFFF;
+  --brand-soft: rgba(194, 51, 107, 0.12); --brand-text: #C2336B;
   --color-black: #3A1626;
   --page: #FFF4F7;
   --glow-1: rgba(244, 114, 182, 0.30); --glow-2: rgba(251, 146, 60, 0.18); --glow-3: rgba(236, 72, 153, 0.16);

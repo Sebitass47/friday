@@ -92,7 +92,7 @@ export default function AssistantFab() {
         onClick={() => setOpen(true)}
         aria-label="Asistente"
         className="fixed bottom-6 right-4 sm:right-6 z-30 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl text-white transition-all duration-300 hover:scale-110 active:scale-95"
-        style={{ background: 'linear-gradient(135deg, #FF6B9D, #6B46E5)' }}
+        style={{ background: 'linear-gradient(135deg, var(--brand-from), var(--brand-to))', color: 'var(--brand-on)' }}
       >
         <Sparkles size={26} />
       </button>
@@ -163,7 +163,7 @@ export default function AssistantFab() {
                 placeholder="Escribe o dicta con el micrófono del teclado…"
                 className="flex-1 resize-none max-h-32 bg-black/[0.04] dark:bg-white/[0.06] rounded-2xl px-4 py-3 text-base text-black dark:text-white placeholder:text-black/35 dark:placeholder:text-white/35 outline-none"
               />
-              <button type="submit" disabled={!text.trim() || sending} aria-label="Enviar" className="h-12 w-12 shrink-0 rounded-full flex items-center justify-center text-white disabled:opacity-40" style={{ background: 'linear-gradient(135deg, #FF6B9D, #6B46E5)' }}>
+              <button type="submit" disabled={!text.trim() || sending} aria-label="Enviar" className="h-12 w-12 shrink-0 rounded-full flex items-center justify-center text-white disabled:opacity-40" style={{ background: 'linear-gradient(135deg, var(--brand-from), var(--brand-to))', color: 'var(--brand-on)' }}>
                 {sending ? <Loader2 size={20} className="animate-spin" /> : <Send size={20} />}
               </button>
             </form>

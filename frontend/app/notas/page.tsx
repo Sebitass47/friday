@@ -121,7 +121,7 @@ function NoteCard({ note, isDark, onPin, onDelete, onEdit }: NoteCardProps) {
             className={note.is_pinned
               ? 'fill-current'
               : 'opacity-30 hover:opacity-70'}
-            style={{ color: note.is_pinned ? '#FF6B9D' : (isDark ? '#fff' : '#374151') }}
+            style={{ color: note.is_pinned ? 'var(--brand-from)' : (isDark ? '#fff' : '#374151') }}
           />
         </button>
       </div>
@@ -327,7 +327,7 @@ function NoteForm({ isDark, initial, note, meId, onSharedChange, onLeft, onSave,
             onClick={() => { if (form.title.trim()) onSave(form, pendingShare.map(p => p.email)) }}
             disabled={!form.title.trim()}
             className="text-sm px-5 py-1.5 rounded-xl font-semibold text-white transition-all duration-150 disabled:opacity-40 hover:opacity-90 active:scale-[0.98]"
-            style={{ background: 'linear-gradient(135deg, #FF6B9D, #6B46E5)' }}
+            style={{ background: 'linear-gradient(135deg, var(--brand-from), var(--brand-to))', color: 'var(--brand-on)' }}
           >
             Guardar
           </button>
@@ -479,7 +479,7 @@ export default function NotasPage() {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-4xl font-bold" style={{ background: 'linear-gradient(135deg, #FF6B9D, #6B46E5)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            <h1 className="text-4xl font-bold" style={{ background: 'linear-gradient(135deg, var(--brand-from), var(--brand-to))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
               Notas
             </h1>
             <p className={`text-sm mt-0.5 ${isDark ? 'text-white/45' : 'text-gray-500'}`}>
@@ -523,7 +523,7 @@ export default function NotasPage() {
               onClick={() => setActiveLabel(l)}
               className="text-sm px-4 py-1.5 rounded-full font-medium transition-all duration-150"
               style={activeLabel === l
-                ? { background: '#6B46E5', color: '#fff' }
+                ? { background: 'var(--brand-solid)', color: 'var(--brand-on)' }
                 : {
                     background: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.05)',
                     color: isDark ? 'rgba(255,255,255,0.6)' : '#374151',
@@ -579,7 +579,7 @@ export default function NotasPage() {
             {pinned.length > 0 && (
               <div className="mb-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <Pin size={11} style={{ color: '#FF6B9D' }} className="fill-current" />
+                  <Pin size={11} style={{ color: 'var(--brand-from)' }} className="fill-current" />
                   <span style={sectionLabelStyle}>FIJADAS</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

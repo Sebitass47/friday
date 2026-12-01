@@ -322,7 +322,7 @@ export default function HomePage() {
             <p className="text-sm capitalize" style={{ color: txtMuted }}>{longDate()}</p>
             <h1 className="text-2xl sm:text-3xl font-bold mt-0.5" style={{ color: txt(1) }}>
               {greeting()},{' '}
-              <span style={{ background: 'linear-gradient(135deg,#FF6B9D,#6B46E5)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              <span style={{ background: 'linear-gradient(135deg, var(--brand-from), var(--brand-to))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
                 {me?.full_name?.split(' ')[0] ?? ''}
               </span>{' '}👋
             </h1>
@@ -367,7 +367,7 @@ export default function HomePage() {
               <button
                 onClick={() => router.push('/dashboard')}
                 className="text-xs px-4 py-2 rounded-xl font-medium text-white"
-                style={{ background: '#6B46E5' }}
+                style={{ background: 'var(--brand-solid)', color: 'var(--brand-on)' }}
               >
                 Configurar en Finanzas
               </button>
@@ -429,7 +429,7 @@ export default function HomePage() {
                 {upcomingEvents.slice(0, 5).map(e => (
                   <div key={e.id} className="flex items-center gap-3">
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0"
-                      style={{ background: 'rgba(107,70,229,0.15)', color: isDark ? '#af9bff' : '#6B46E5' }}>
+                      style={{ background: 'var(--brand-soft)', color: 'var(--brand-text)' }}>
                       {e.due_date ? relDay(e.due_date < todayISO() ? todayISO() : e.due_date) : '—'}
                     </span>
                     <div className="flex-1 min-w-0">

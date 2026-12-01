@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Plus, X, Loader2 } from 'lucide-react'
 import { getCategories, createCategory, deleteCategory } from '@/lib/api'
 import type { CategoriesResponse } from '@/lib/types'
+import { useHiddenOptions, visibleOptions } from '@/lib/useHiddenOptions'
 
 interface CategorySelectorProps {
   value: string
@@ -18,6 +19,7 @@ export function CategorySelector({ value, onChange, required, className }: Categ
   const [newName, setNewName] = useState('')
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
+  const hiddenCategories = useHiddenOptions('expense_categories')
 
   useEffect(() => {
     getCategories()
@@ -27,7 +29,7 @@ export function CategorySelector({ value, onChange, required, className }: Categ
   }, [])
 
   const allCategories = [
-    ...data.default.map(name => ({ id: `default_${name}`, name, isDefault: true })),
+    ...visibleOptions(data.default, hiddenCategories, value).map(name => ({ id: `default_${name}`, name, isDefault: true })),
     ...data.custom.map(c => ({ id: c.id, name: c.name, isDefault: false })),
   ]
 

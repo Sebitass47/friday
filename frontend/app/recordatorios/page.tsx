@@ -12,8 +12,11 @@ import type { Task, User, SharedUser } from '@/lib/types'
 import ShareSection from '@/components/ShareSection'
 import { Search, Star, Plus, X, Trash2, Check, RotateCcw, AlarmClock, Calendar, CheckSquare, FileText, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { REMINDER_LABELS } from '@/lib/labels'
+import { useHiddenOptions, visibleOptions } from '@/lib/useHiddenOptions'
 
-const LABELS = ['Trabajo', 'Personal', 'Hogar', 'Finanzas', 'Salud']
+const LABELS = REMINDER_LABELS
+const HIDE_KEY = 'reminder_labels' as const
 const LABEL_COLORS: Record<string, string> = {
   Trabajo: 'bg-blue-500/20 text-blue-500 dark:text-blue-400 border-blue-500/30',
   Personal: 'bg-purple-500/20 text-purple-500 dark:text-purple-400 border-purple-500/30',
@@ -147,6 +150,7 @@ function TaskPanel({ task, creating, onClose, onSave, meId, onSharedChange, onLe
   const [title, setTitle] = useState(task?.title ?? '')
   const [pendingShare, setPendingShare] = useState<SharedUser[]>([])
   const [label, setLabel] = useState<string | null>(task?.label ?? (creating ? 'Personal' : null))
+  const hiddenLabels = useHiddenOptions(HIDE_KEY)
   const [dueDateType, setDueDateType] = useState<'hoy' | 'manana' | 'custom' | 'none'>(
     !task?.due_date ? 'none' : task.due_date === today() ? 'hoy' : task.due_date === tomorrow() ? 'manana' : 'custom'
   )
@@ -267,7 +271,7 @@ function TaskPanel({ task, creating, onClose, onSave, meId, onSharedChange, onLe
         <div>
           <p className={panelLabel}>Etiqueta</p>
           <div className="flex flex-wrap gap-1.5">
-            {LABELS.map(l => (
+            {visibleOptions(LABELS, hiddenLabels, label).map(l => (
               <button
                 key={l}
                 onClick={() => setLabel(label === l ? null : l)}
@@ -559,6 +563,7 @@ export default function ToDoPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filterLabel, setFilterLabel] = useState<string | null>(null)
+  const hiddenLabels = useHiddenOptions(HIDE_KEY)
   const [sortBy, setSortBy] = useState('fecha')
   const [panelTask, setPanelTask] = useState<Task | null>(null)
   const [panelOpen, setPanelOpen] = useState(false)
@@ -739,7 +744,7 @@ export default function ToDoPage() {
 
           {/* Label filters */}
           <div className="flex gap-2 mb-6 flex-wrap">
-            {['Todas', ...LABELS].map(l => (
+            {['Todas', ...visibleOptions(LABELS, hiddenLabels, filterLabel)].map(l => (
               <button
                 key={l}
                 onClick={() => setFilterLabel(l === 'Todas' ? null : l)}

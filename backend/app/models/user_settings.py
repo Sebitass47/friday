@@ -1,6 +1,6 @@
 from uuid import uuid4
 from sqlalchemy import Column, Boolean, DateTime, ForeignKey
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.sql import func
 from app.core.database import Base
 
@@ -13,5 +13,8 @@ class UserSettings(Base):
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
     # When a cycle ends with a negative balance, the shortfall is subtracted from the next cycle
     carry_debt_forward = Column(Boolean, nullable=False, server_default="true")
+    # Options the user hid from pickers/filters, by list: {"expense_categories": ["Mascotas"], ...}.
+    # Hidden, never deleted: items already saved with that label keep it.
+    hidden_options = Column(JSONB, nullable=False, server_default="{}")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

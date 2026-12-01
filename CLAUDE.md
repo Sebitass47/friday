@@ -229,7 +229,12 @@ Cada elemento **le pertenece a quien lo crea** y puede compartirse **por element
 
 ### Ajustes (`/ajustes`)
 
-Preferencias por usuario (tabla `user_settings`, sin fila = valores por defecto; `GET/PUT /settings/`). Hoy tiene: interruptor **Arrastrar saldo negativo al siguiente ciclo** y edición de **ingreso mensual** y **día de inicio del ciclo** (reusa `PUT /monthly-income/` conservando la cuenta). Pendiente (Sebastian lo pidió): quitar categorías de gastos/eventos/recordatorios de la lista. Aquí deben ir las futuras preferencias.
+Preferencias por usuario (tabla `user_settings`, sin fila = valores por defecto; `GET/PUT /settings/`, el PUT solo cambia lo que mandas). Tiene:
+- Interruptor **Arrastrar saldo negativo al siguiente ciclo** (`carry_debt_forward`).
+- **Categorías y etiquetas**: tocar una opción la **oculta** (no la borra) de los formularios y filtros de Gastos (`expense_categories`), Eventos (`event_labels`), Recordatorios (`reminder_labels`) y Notas (`note_labels`), guardado en `user_settings.hidden_options` (JSONB, migración 0032; el backend valida que la lista sea una de esas 4). Lo ya registrado conserva su etiqueta y la opción seleccionada nunca se oculta en un formulario abierto. Las categorías de gasto propias (`user_categories`) se eliminan de verdad con la ×. Las listas integradas de etiquetas viven en `frontend/lib/labels.ts` (las categorías de gasto vienen de `category_service.DEFAULT_CATEGORIES`); el hook `lib/useHiddenOptions.ts` (`useHiddenOptions` + `visibleOptions`) comparte un solo fetch entre todos los selectores. **Si agregas un selector nuevo con opciones fijas, pásalo por ese hook.** Los chips de "ocultar categoría" de la gráfica de gastos del dashboard son otra cosa (localStorage).
+- **Ingreso mensual** y **día de inicio del ciclo** (reusa `PUT /monthly-income/` conservando la cuenta).
+
+Pendiente: las etiquetas de Hábitos/Listas no existen; ocultar categorías ya registradas en estadísticas no está contemplado.
 
 ### Estadísticas (`/estadisticas`)
 
@@ -294,7 +299,7 @@ tasks.py             CRUD /tasks/ + POST /{id}/complete + subtasks CRUD
 notes.py             CRUD /notes/ + POST /{id}/toggle-pin
 lists.py             GET/POST /lists/, PUT/DELETE /lists/{id}, POST /lists/{id}/items, PUT/DELETE /lists/{id}/items/{item_id}, POST /lists/{id}/clear-completed
 stats.py             GET /stats/ (hábitos, recordatorios, listas y finanzas en una sola respuesta)
-settings.py          GET/PUT /settings/ (carry_debt_forward)
+settings.py          GET/PUT /settings/ (carry_debt_forward, hidden_options)
 people.py            CRUD /people/, GET /people/{id}/pending, GET|POST /people/{id}/payments, DELETE /people/payments/{id}, GET /closing/?month=&year=, PUT /closing/check
 digest.py            GET/PUT /digest/settings, POST /digest/test?kind=&send=
 shares.py            POST /shares/lookup, POST /shares/ {resource_type, resource_id, email}, DELETE /shares/{type}/{id}/{user_id}, GET /contacts/, DELETE /contacts/{user_id}
@@ -333,11 +338,11 @@ Todos requieren `Authorization: Bearer <token>` excepto `/auth/register` y `/aut
 | `recurring_shares` / `recurring_charges` | parte de cada persona en un recurrente / bitácora de cada cobro recurrente (nombre, tarjeta, statement, tu parte y total) |
 | `statement_checks` | total real del estado de cuenta por tarjeta+mes (para calcular la diferencia) |
 | `activity_log` | historial append-only para estadísticas: `kind` (`task_done`/`task_missed`/`list_item_done`), `resource_id` (sin FK, sobrevive a borrados), `due_date`, `occurred_at` |
-| `user_settings` | un registro por usuario (opcional): `carry_debt_forward` |
+| `user_settings` | un registro por usuario (opcional): `carry_debt_forward`, `hidden_options` (JSONB: opciones ocultas por lista) |
 | `digest_settings` | un registro por usuario: `enabled`, `sunday_on/hour`, `friday_on/hour`, `last_sent_key` |
 | `habit_logs` | FK a habits, date (Date); constraint unique (habit_id, date) — un log por hábito por día |
 
-Migraciones numeradas `0001`–`0031` en `backend/alembic/versions/`.
+Migraciones numeradas `0001`–`0032` en `backend/alembic/versions/`.
 
 **Zona horaria:** los contenedores corren en UTC. Nunca uses `date.today()` en el backend; usa `today_local()` de `app/core/clock.py` (America/Mexico_City). Si no, después de las 18:00 hora MX el backend ya cree que es el día siguiente (y puede saltar de ciclo).
 

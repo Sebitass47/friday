@@ -6,10 +6,13 @@ import { getNotes, createNote, updateNote, deleteNote, toggleNotePin, getMe, sha
 import { Note, SharedUser } from '@/lib/types'
 import ShareSection from '@/components/ShareSection'
 import { Pin, Trash2, Plus, Search, X, Users } from 'lucide-react'
+import { NOTE_LABELS } from '@/lib/labels'
+import { useHiddenOptions, visibleOptions } from '@/lib/useHiddenOptions'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const LABELS = ['Todas', 'Trabajo', 'Personal', 'Hogar', 'Finanzas', 'Ideas']
+const LABELS = ['Todas', ...NOTE_LABELS]
+const HIDE_KEY = 'note_labels' as const
 
 const COLOR_OPTIONS = [
   { key: 'rojo',     dot: '#EF4444' },
@@ -189,6 +192,7 @@ interface NoteFormProps {
 
 function NoteForm({ isDark, initial, note, meId, onSharedChange, onLeft, onSave, onCancel }: NoteFormProps) {
   const [form, setForm] = useState<FormState>(initial ?? EMPTY_FORM)
+  const hiddenLabels = useHiddenOptions(HIDE_KEY)
   const [pendingShare, setPendingShare] = useState<SharedUser[]>([])
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -229,7 +233,7 @@ function NoteForm({ isDark, initial, note, meId, onSharedChange, onLeft, onSave,
 
       {/* Label selector */}
       <div className="flex flex-wrap gap-2 mb-4">
-        {LABELS.slice(1).map(l => {
+        {visibleOptions(LABELS.slice(1), hiddenLabels, form.label).map(l => {
           const lsDark = LABEL_STYLE_DARK[l] ?? { bg: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.7)' }
           const lsLight = LABEL_STYLE_LIGHT[l] ?? { bg: '#F3F4F6', color: '#374151' }
           const ls = isDark ? lsDark : lsLight
@@ -372,6 +376,7 @@ export default function NotasPage() {
   const [notes, setNotes] = useState<Note[]>([])
   const [loading, setLoading] = useState(true)
   const [activeLabel, setActiveLabel] = useState('Todas')
+  const hiddenLabels = useHiddenOptions(HIDE_KEY)
   const [search, setSearch] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [editingNote, setEditingNote] = useState<Note | null>(null)
@@ -512,7 +517,7 @@ export default function NotasPage() {
 
         {/* Label filter tabs */}
         <div className="flex flex-wrap gap-2 mb-6">
-          {LABELS.map(l => (
+          {['Todas', ...visibleOptions(LABELS.slice(1), hiddenLabels, activeLabel)].map(l => (
             <button
               key={l}
               onClick={() => setActiveLabel(l)}

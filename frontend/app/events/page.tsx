@@ -12,8 +12,11 @@ import { lastDay, isMultiDay, occursOn, parseISO, daysBetween } from '@/componen
 import { Search, Plus, X, Trash2, MapPin, Clock, Calendar, AlarmClock, CalendarDays, History, ChevronDown, ChevronUp, Users } from 'lucide-react'
 import { DateInput } from '@/components/ui/date-input'
 import { cn } from '@/lib/utils'
+import { EVENT_LABELS } from '@/lib/labels'
+import { useHiddenOptions, visibleOptions } from '@/lib/useHiddenOptions'
 
-const LABELS = ['Trabajo', 'Personal', 'Pareja', 'Familia', 'Social', 'Hogar', 'Salud', 'Finanzas', 'Ocio']
+const LABELS = EVENT_LABELS
+const HIDE_KEY = 'event_labels' as const
 const LABEL_COLORS: Record<string, string> = {
   Trabajo:  'bg-blue-500/20 text-blue-500 dark:text-blue-400 border-blue-500/30',
   Personal: 'bg-purple-500/20 text-purple-500 dark:text-purple-400 border-purple-500/30',
@@ -119,6 +122,7 @@ interface PanelProps {
 function EventPanel({ event, creating, initialDate, onClose, onSave, meId, onSharedChange, onLeft, onUpdate, onDelete }: PanelProps) {
   const [title, setTitle] = useState(event?.title ?? '')
   const [label, setLabel] = useState<string | null>(event?.label ?? null)
+  const hiddenLabels = useHiddenOptions(HIDE_KEY)
   const [dueDate, setDueDate] = useState(event?.due_date ?? (creating ? initialDate : ''))
   const [endDate, setEndDate] = useState(event ? lastDay(event) : initialDate)
   const [endTime, setEndTime] = useState(event?.end_time?.slice(0, 5) ?? '')
@@ -203,7 +207,7 @@ function EventPanel({ event, creating, initialDate, onClose, onSave, meId, onSha
         <div>
           <p className={panelLabel}>Etiqueta</p>
           <div className="flex flex-wrap gap-1.5">
-            {LABELS.map(l => (
+            {visibleOptions(LABELS, hiddenLabels, label).map(l => (
               <button
                 key={l}
                 onClick={() => setLabel(label === l ? null : l)}
@@ -409,6 +413,7 @@ export default function EventsPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filterLabel, setFilterLabel] = useState<string | null>(null)
+  const hiddenLabels = useHiddenOptions(HIDE_KEY)
   const [filterDate, setFilterDate] = useState('')
   const [showPast, setShowPast] = useState(false)
   const [panelEvent, setPanelEvent] = useState<Task | null>(null)
@@ -637,7 +642,7 @@ export default function EventsPage() {
 
           {/* Label filters + past toggle */}
           <div className="flex items-center gap-2 mb-6 flex-wrap">
-            {['Todas', ...LABELS].map(l => (
+            {['Todas', ...visibleOptions(LABELS, hiddenLabels, filterLabel)].map(l => (
               <button
                 key={l}
                 onClick={() => setFilterLabel(l === 'Todas' ? null : l)}

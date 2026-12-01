@@ -5,6 +5,7 @@ import AppLayout from '@/components/layout/AppLayout'
 import { getSettings, updateSettings, getMonthlyIncome, setMonthlyIncome, getCategories, deleteCategory, getPeople, deletePerson } from '@/lib/api'
 import type { MonthlyIncome, CustomCategory, Person } from '@/lib/types'
 import { publishSettings, type HiddenList } from '@/lib/useHiddenOptions'
+import { usePush } from '@/lib/usePush'
 import { EVENT_LABELS, REMINDER_LABELS, NOTE_LABELS } from '@/lib/labels'
 
 const inputCls = 'w-full bg-black/[0.03] dark:bg-white/[0.03] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-black/40 dark:focus:border-white/40 transition-colors'
@@ -64,6 +65,7 @@ function OptionChips({ title, options, hidden, onToggle, custom, onDeleteCustom 
 }
 
 export default function AjustesPage() {
+  const push = usePush()
   const [carry, setCarry] = useState<boolean>(true)
   const [income, setIncome] = useState<MonthlyIncome | null>(null)
   const [amount, setAmount] = useState<string>('')
@@ -136,6 +138,34 @@ export default function AjustesPage() {
     <AppLayout>
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
         <h1 className="text-2xl font-semibold text-black dark:text-white">Ajustes</h1>
+
+        <Panel title="Notificaciones">
+          {push.isIosNonPwa ? (
+            <p className="text-xs text-black/50 dark:text-white/50">
+              En iPhone agrega FRIDAY a tu pantalla de inicio (<span className="font-medium">Compartir → Agregar a inicio</span>) y actívalas desde la app instalada.
+            </p>
+          ) : !push.supported ? (
+            <p className="text-xs text-black/50 dark:text-white/50">Este navegador no soporta notificaciones push.</p>
+          ) : (
+            <>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-black dark:text-white">Notificaciones en este dispositivo</p>
+                  <p className="text-xs text-black/50 dark:text-white/50 mt-1">Recordatorios, eventos, hábitos, lo que compartan contigo y el resumen semanal.</p>
+                </div>
+                <Toggle on={push.subscribed} onChange={() => push.toggle()} disabled={push.loading} />
+              </div>
+              {push.subscribed && (
+                <div className="flex items-center gap-3">
+                  <button type="button" onClick={() => push.sendTest()} disabled={push.loading} className="px-3 py-1.5 rounded-lg text-xs font-medium border border-black/10 dark:border-white/10 text-black/60 dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-50 transition-colors">
+                    Enviarme una de prueba
+                  </button>
+                </div>
+              )}
+              {push.result && <p className="text-xs text-black/60 dark:text-white/60">{push.result}</p>}
+            </>
+          )}
+        </Panel>
 
         <Panel title="Finanzas">
           <div className="flex items-start justify-between gap-4">

@@ -12,8 +12,7 @@ import { cn } from '@/lib/utils'
 import { useTheme } from '@/components/ThemeProvider'
 import { useSidebar } from './SidebarContext'
 import PlanetIcon from '@/components/ui/PlanetIcon'
-import { pushSupported, getRegistration, getCurrentSubscription, subscribePush, unsubscribePush } from '@/lib/push'
-import { getPushVapidKey, registerPushSubscription, removePushSubscription, testPushNotification } from '@/lib/api'
+import { usePush } from '@/lib/usePush'
 import OfflineBadge from '@/components/OfflineBadge'
 
 const NAV = [
@@ -26,7 +25,6 @@ const NAV = [
   { href: '/notas',     icon: StickyNote,     label: 'Notas' },
   { href: '/estadisticas', icon: BarChart3,   label: 'Estadísticas' },
   { href: '/focus',     icon: Timer,          label: 'Focus' },
-  { href: '/ajustes',   icon: Settings,       label: 'Ajustes' },
 ]
 
 export default function Sidebar({ hideExternalToggle = false }: { hideExternalToggle?: boolean }) {
@@ -35,89 +33,13 @@ export default function Sidebar({ hideExternalToggle = false }: { hideExternalTo
   const { theme, toggleTheme } = useTheme()
   const { open, toggle } = useSidebar()
 
-  // Push notifications
-  const [pushSubscribed, setPushSubscribed] = useState(false)
-  const [pushLoading, setPushLoading] = useState(false)
-  const [testResult, setTestResult] = useState<string | null>(null)
-  const [testLoading, setTestLoading] = useState(false)
-  const [isIosNonPwa, setIsIosNonPwa] = useState(false)
-
-  useEffect(() => {
-    // Detect iOS Safari outside PWA — push only works when installed to home screen
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent)
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true
-    setIsIosNonPwa(ios && !standalone)
-
-    if (!pushSupported()) return
-    getRegistration().then(() => getCurrentSubscription()).then(async sub => {
-      setPushSubscribed(!!sub)
-      if (sub) {
-        // Re-register with backend silently on each load — backend may have lost
-        // the subscription (e.g. during a deploy restart + push failure cleanup)
-        const p256dh = sub.getKey('p256dh')
-        const auth = sub.getKey('auth')
-        try {
-          await registerPushSubscription({
-            endpoint: sub.endpoint,
-            p256dh: p256dh ? btoa(String.fromCharCode(...new Uint8Array(p256dh))) : '',
-            auth: auth ? btoa(String.fromCharCode(...new Uint8Array(auth))) : '',
-          })
-        } catch { /* silent — non-critical */ }
-      }
-    }).catch(() => {})
-  }, [])
-
-  async function togglePush() {
-    if (!pushSupported()) { alert('Tu navegador no soporta notificaciones push'); return }
-    setPushLoading(true)
-    try {
-      if (pushSubscribed) {
-        const sub = await getCurrentSubscription()
-        if (sub) {
-          const p256dh = sub.getKey('p256dh')
-          const auth = sub.getKey('auth')
-          await removePushSubscription({
-            endpoint: sub.endpoint,
-            p256dh: p256dh ? btoa(String.fromCharCode(...new Uint8Array(p256dh))) : '',
-            auth: auth ? btoa(String.fromCharCode(...new Uint8Array(auth))) : '',
-          })
-          await unsubscribePush()
-        }
-        setPushSubscribed(false)
-      } else {
-        const vapidKey = await getPushVapidKey()
-        const subData = await subscribePush(vapidKey)
-        if (subData) {
-          await registerPushSubscription(subData)
-          setPushSubscribed(true)
-          // Send a welcome test so the user sees what notifications look like
-          try {
-            const res = await testPushNotification()
-            if (res.delivered === 0) setTestResult('❌ Activadas pero la prueba no llegó — revisa permisos')
-          } catch { /* silent, non-critical */ }
-        }
-      }
-    } catch (e) { console.error('Push toggle error', e) }
-    finally { setPushLoading(false) }
-  }
-
-  async function sendTestPush() {
-    setTestLoading(true)
-    setTestResult(null)
-    try {
-      const res = await testPushNotification()
-      if (res.delivered > 0) {
-        setTestResult(`✅ Enviada a ${res.delivered}/${res.total} dispositivo${res.total !== 1 ? 's' : ''}`)
-      } else {
-        setTestResult(`❌ No se entregó (${res.total} suscripción${res.total !== 1 ? 'es' : ''})`)
-      }
-    } catch (e: any) {
-      setTestResult(`❌ Error: ${e?.message ?? 'Desconocido'}`)
-    } finally {
-      setTestLoading(false)
-      setTimeout(() => setTestResult(null), 6000)
-    }
-  }
+  // Push notifications (shared with Ajustes); the sidebar re-registers the subscription on every page
+  const push = usePush(true)
+  const pushSubscribed = push.subscribed
+  const pushLoading = push.loading
+  const testResult = push.result
+  const isIosNonPwa = push.isIosNonPwa
+  const togglePush = push.toggle
 
   // PWA install
   const [installPrompt, setInstallPrompt] = useState<Event & { prompt: () => Promise<void> } | null>(null)
@@ -204,7 +126,7 @@ export default function Sidebar({ hideExternalToggle = false }: { hideExternalTo
               Agrega FRIDAY a tu pantalla de inicio: <span className="font-medium">Compartir → Agregar a inicio</span>. Luego actívalas desde la app instalada.
             </p>
           </div>
-        ) : pushSupported() && (
+        ) : push.supported && (
           <div className="space-y-1">
             <button
               onClick={togglePush}
@@ -245,6 +167,19 @@ export default function Sidebar({ hideExternalToggle = false }: { hideExternalTo
           {theme === 'dark' ? <Sun size={17} strokeWidth={2} /> : <Moon size={17} strokeWidth={2} />}
           {theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
         </button>
+        <Link
+          href="/ajustes"
+          onClick={() => { if (window.innerWidth < 1024) toggle() }}
+          className={cn(
+            'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all border',
+            pathname.startsWith('/ajustes')
+              ? 'bg-black/[0.07] dark:bg-white/10 text-black dark:text-white border-black/15 dark:border-white/15'
+              : 'text-black/50 dark:text-white/50 hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white border-transparent'
+          )}
+        >
+          <Settings size={17} strokeWidth={pathname.startsWith('/ajustes') ? 2.5 : 2} />
+          Ajustes
+        </Link>
         <button
           onClick={logout}
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-black/50 dark:text-white/50 transition-all hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white border border-transparent"

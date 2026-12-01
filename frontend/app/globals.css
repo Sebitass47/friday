@@ -152,6 +152,8 @@
 :root {
   --surface-0: #FFFFFF; --surface-1: #FFFFFF; --surface-2: #F4F4F5; --surface-side: #FFFFFF;
   --page: #FFFFFF;
+  /* Money colors (income/expense/debt): a theme may brighten them */
+  --pos: #34D399; --neg: #FF6B6B; --neg-strong: #FF4444; --pos-lime: #A8FF3E;
   /* Habit colors by palette slot (lib/habitColor.ts); a theme may repaint them */
   --habit-0: #6B46E5; --habit-1: #22c55e; --habit-2: #3b82f6; --habit-3: #ec4899; --habit-4: #f59e0b; --habit-5: #06b6d4; --habit-6: #f43f5e; --habit-7: #8b5cf6; --habit-8: #10b981; --habit-9: #f97316;
   --habit-check: #FFFFFF;
@@ -169,6 +171,11 @@
 
 /* Cyberpunk: neon cyan + magenta on deep violet */
 [data-theme="cyberpunk"] {
+  /* brighter (not neon) reds and greens, also for the Tailwind red/green/emerald/rose classes */
+  --pos: #52F5A8; --neg: #FF6B8A; --neg-strong: #FF5470; --pos-lime: #B8FF5A;
+  --color-red-400: #FF7A90; --color-red-500: #FF5470; --color-rose-400: #FF6B8A; --color-rose-500: #FF4F7A;
+  --color-emerald-400: #52F5A8; --color-emerald-500: #2EE59A; --color-emerald-600: #1FCB86;
+  --color-green-400: #6BFFA0; --color-green-500: #3DF58A;
   --habit-0: #B26BFF; --habit-1: #39FF88; --habit-2: #00B7FF; --habit-3: #FF2BD6; --habit-4: #FFE600; --habit-5: #00F0FF; --habit-6: #FF3B7A; --habit-7: #7C4DFF; --habit-8: #00FFA3; --habit-9: #FF8A00;
   --habit-check: #06041A;
   --brand-from: #00F0FF; --brand-to: #FF2BD6; --brand-solid: #00F0FF; --brand-on: #06041A;

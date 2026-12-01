@@ -15,8 +15,8 @@ const TABS: { key: Tab; label: string }[] = [
 ]
 
 const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
-const GREEN = '#34d399'
-const CORAL = '#FF6B6B'
+const GREEN = 'var(--pos)'
+const CORAL = 'var(--neg)'
 
 const money = (n: number) =>
   new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(n)

@@ -6,6 +6,7 @@ import { getSettings, updateSettings, getMonthlyIncome, setMonthlyIncome, getCat
 import type { MonthlyIncome, CustomCategory, Person } from '@/lib/types'
 import { publishSettings, type HiddenList } from '@/lib/useHiddenOptions'
 import { usePush } from '@/lib/usePush'
+import { TOUR_EVENT } from '@/components/Tour'
 import { useTheme } from '@/components/ThemeProvider'
 import { THEME_LIST } from '@/lib/themes'
 import { EVENT_LABELS, REMINDER_LABELS, NOTE_LABELS } from '@/lib/labels'
@@ -254,6 +255,15 @@ export default function AjustesPage() {
                 </button>
               </div>
             ))}
+          </div>
+        </Panel>
+
+        <Panel title="Ayuda">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-xs text-black/50 dark:text-white/50">Un repaso rápido de lo que puedes hacer en FRIDAY y dónde configurarlo.</p>
+            <button type="button" onClick={() => window.dispatchEvent(new Event(TOUR_EVENT))} className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-black/10 dark:border-white/10 text-black/70 dark:text-white/70 hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+              Ver el recorrido
+            </button>
           </div>
         </Panel>
 

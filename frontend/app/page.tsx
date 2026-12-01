@@ -130,7 +130,7 @@ function ProgressStrip({ stats, isDark, onOpen }: { stats: Stats; isDark: boolea
     label: 'Recordatorios cumplidos · semana',
     value: rTotal === 0 ? '—' : `${reminders.week.done} de ${rTotal}`,
     sub: rTotal === 0 ? 'ninguno vencido esta semana' : reminders.week.missed === 0 ? '¡todos cumplidos!' : `${reminders.week.missed} sin cumplir`,
-    color: reminders.week.done > 0 ? '#34d399' : undefined,
+    color: reminders.week.done > 0 ? 'var(--pos)' : undefined,
   })
   items.push({ label: 'Tachado en listas · semana', value: `${lists.checked_week}`, sub: `${lists.pending_items} elementos pendientes` })
   if (finance) {
@@ -140,7 +140,7 @@ function ProgressStrip({ stats, isDark, onOpen }: { stats: Stats; isDark: boolea
       sub: finance.spent_prev_same_point > 0
         ? `${money(finance.spent_prev_same_point)} el ciclo pasado a esta fecha${delta !== null ? ` (${delta > 0 ? '+' : ''}${delta}%)` : ''}`
         : 'sin ciclo anterior para comparar',
-      color: delta === null ? undefined : delta > 0 ? '#FF6B6B' : '#34d399',
+      color: delta === null ? undefined : delta > 0 ? 'var(--neg)' : 'var(--pos)',
     })
   }
 

@@ -181,10 +181,10 @@ export default function QuickTransactionFAB() {
                 <div className="grid gap-2">
                   <button
                     onClick={() => setMode('expense')}
-                    className="group flex items-start gap-3 rounded-lg border border-black/10 dark:border-[#2A2A2A] bg-black/[0.02] dark:bg-(--surface-0) p-3 text-left transition-all hover:border-[#FF4444]/50 hover:bg-[#FF4444]/5"
+                    className="group flex items-start gap-3 rounded-lg border border-black/10 dark:border-[#2A2A2A] bg-black/[0.02] dark:bg-(--surface-0) p-3 text-left transition-all hover:border-(--neg-strong)/50 hover:bg-(--neg-strong)/5"
                   >
-                    <div className="mt-0.5 rounded-full bg-[#FF4444]/10 p-1.5">
-                      <Receipt className="h-4 w-4 text-[#FF4444]" />
+                    <div className="mt-0.5 rounded-full bg-(--neg-strong)/10 p-1.5">
+                      <Receipt className="h-4 w-4 text-(--neg-strong)" />
                     </div>
                     <div className="flex-1">
                       <div className="text-sm font-medium text-black dark:text-white">Gasto</div>
@@ -194,10 +194,10 @@ export default function QuickTransactionFAB() {
 
                   <button
                     onClick={() => setMode('income')}
-                    className="group flex items-start gap-3 rounded-lg border border-black/10 dark:border-[#2A2A2A] bg-black/[0.02] dark:bg-(--surface-0) p-3 text-left transition-all hover:border-[#A8FF3E]/50 hover:bg-[#A8FF3E]/5"
+                    className="group flex items-start gap-3 rounded-lg border border-black/10 dark:border-[#2A2A2A] bg-black/[0.02] dark:bg-(--surface-0) p-3 text-left transition-all hover:border-(--pos-lime)/50 hover:bg-(--pos-lime)/5"
                   >
-                    <div className="mt-0.5 rounded-full bg-[#A8FF3E]/10 p-1.5">
-                      <DollarSign className="h-4 w-4 text-[#A8FF3E]" />
+                    <div className="mt-0.5 rounded-full bg-(--pos-lime)/10 p-1.5">
+                      <DollarSign className="h-4 w-4 text-(--pos-lime)" />
                     </div>
                     <div className="flex-1">
                       <div className="text-sm font-medium text-black dark:text-white">Ingreso</div>

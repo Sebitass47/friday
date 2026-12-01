@@ -1,6 +1,6 @@
 import re
 from typing import Dict, List, Optional
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 # Lists whose options can be hidden (the pickers/filters that read them live in the frontend)
 HIDEABLE_LISTS = {"expense_categories", "event_labels", "reminder_labels", "note_labels"}
@@ -9,6 +9,7 @@ HIDEABLE_LISTS = {"expense_categories", "event_labels", "reminder_labels", "note
 class UserSettingsResponse(BaseModel):
     carry_debt_forward: bool = True
     theme: Optional[str] = None
+    tour_version: Optional[int] = None
     hidden_options: Dict[str, List[str]] = {}
 
 
@@ -16,6 +17,7 @@ class UserSettingsUpdate(BaseModel):
     carry_debt_forward: Optional[bool] = None
     # Any slug: the list of themes lives in the frontend (lib/themes.ts), so adding one needs no backend change
     theme: Optional[str] = None
+    tour_version: Optional[int] = Field(default=None, ge=0, le=1000)
     hidden_options: Optional[Dict[str, List[str]]] = None
 
     @field_validator("theme")

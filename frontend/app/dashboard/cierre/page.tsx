@@ -11,8 +11,8 @@ import type { Account, Closing, ClosingCard, ClosingCharge, ClosingPerson } from
 const money = (n: number) =>
   `$${Number(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const fmtDate = (iso: string) => iso.split('-').reverse().join('/')
-const GREEN = '#34d399'
-const CORAL = '#FF6B6B'
+const GREEN = 'var(--pos)'
+const CORAL = 'var(--neg)'
 
 function Kpi({ label, value, sub, color }: { label: string; value: string; sub?: string; color?: string }) {
   return (
@@ -444,7 +444,7 @@ export default function CierrePage() {
                 className="mt-1 w-full bg-black/[0.03] dark:bg-white/[0.03] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-black dark:text-white outline-none" />
               <span className="block text-[10px] text-black/35 dark:text-white/35 mt-1">Actual: {money(Number(pay.card.current_balance_used) || 0)} · Límite: {money(Number(pay.card.credit_limit) || 0)}</span>
             </label>
-            {payError && <p className="text-xs text-[#FF6B6B] bg-[#FF6B6B]/10 rounded-xl px-3 py-2">{payError}</p>}
+            {payError && <p className="text-xs text-(--neg) bg-(--neg)/10 rounded-xl px-3 py-2">{payError}</p>}
             <div className="flex gap-2">
               <button onClick={() => setPay(null)} className="flex-1 rounded-xl border border-black/10 dark:border-white/10 px-4 py-2.5 text-sm text-black/60 dark:text-white/60">Cancelar</button>
               <button onClick={confirmPay} disabled={paySaving} className="flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold bg-black text-white dark:bg-white dark:text-black disabled:opacity-50">{paySaving ? 'Guardando…' : 'Confirmar pago'}</button>

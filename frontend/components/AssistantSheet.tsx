@@ -152,7 +152,7 @@ export default function AssistantFab() {
               ))}
 
               {sending && <p className="text-xs text-black/45 dark:text-white/45 flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" /> Trabajando en eso…</p>}
-              {error && <p className="text-xs text-[#FF6B6B] bg-[#FF6B6B]/10 rounded-xl px-3 py-2">{error}</p>}
+              {error && <p className="text-xs text-(--neg) bg-(--neg)/10 rounded-xl px-3 py-2">{error}</p>}
               <div ref={endRef} />
             </div>
 

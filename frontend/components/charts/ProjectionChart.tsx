@@ -14,7 +14,7 @@ interface Props {
 export default function ProjectionChart({ months, compareMonths }: Props) {
   const [hovered, setHovered] = useState<number | null>(null)
 
-  const coral = '#FF6B6B'
+  const coral = 'var(--neg)'
 
   const allValues = [
     ...months.map(m => m.available),
@@ -91,7 +91,7 @@ export default function ProjectionChart({ months, compareMonths }: Props) {
                     className="flex-1 rounded-sm transition-all duration-150 opacity-70"
                     style={{
                       height: `${compBarH}px`,
-                      backgroundColor: compIsNeg ? `${coral}80` : '#F59E0B99',
+                      backgroundColor: compIsNeg ? 'color-mix(in srgb, var(--neg) 50%, transparent)' : '#F59E0B99',
                       alignSelf: compIsNeg ? 'flex-start' : 'flex-end',
                       marginTop: compIsNeg ? `${chartHeight / 2 - compBarH}px` : '0',
                     }}

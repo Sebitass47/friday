@@ -6,6 +6,7 @@ import Sidebar from './Sidebar'
 import { useSidebar } from './SidebarContext'
 import AmbientGlow from './AmbientGlow'
 import AssistantFab from '../AssistantSheet'
+import Tour from '../Tour'
 import { AUTHED_EVENT } from '../ThemeProvider'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -40,6 +41,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       {pathname !== '/estadisticas' && <AssistantFab />}
+      <Tour />
     </div>
   )
 }

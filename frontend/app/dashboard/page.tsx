@@ -41,7 +41,7 @@ const ACCENT = 'text-black/80 dark:text-white/85'
 const ACCENT_BG = 'bg-black dark:bg-white'
 const ACCENT_BG_SOFT = 'bg-black/[0.07] dark:bg-white/10'
 const ACCENT_BORDER = 'border-black/20 dark:border-white/20'
-const CORAL = '#FF6B6B'
+const CORAL = 'var(--neg)'
 
 type ActiveModal = 'register' | 'msi' | 'goal' | 'recurring' | 'account' | 'edit-income' | null
 
@@ -127,7 +127,7 @@ function FormActions({ onCancel, onSave, saving, saveLabel = 'Guardar', error }:
 }) {
   return (
     <>
-      {error && <p className="text-xs text-[#FF6B6B] bg-[#FF6B6B]/10 rounded-xl px-3 py-2">{error}</p>}
+      {error && <p className="text-xs text-(--neg) bg-(--neg)/10 rounded-xl px-3 py-2">{error}</p>}
       <div className="flex gap-2 pt-1">
         <button onClick={onCancel} className="flex-1 rounded-xl border border-black/10 dark:border-white/10 px-4 py-2 text-sm text-black/60 dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/5 transition-colors">Cancelar</button>
         <button onClick={onSave} disabled={saving} className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition-all ${ACCENT_BG} text-white dark:text-black disabled:opacity-50 hover:opacity-90`}>
@@ -855,7 +855,7 @@ export default function DashboardPage() {
                         <div className="flex items-center gap-1 shrink-0 ml-2">
                           <span className="text-xs text-black/40 dark:text-white/40 tabular-nums">{fmt(Number(item.monthly_amount))}/mes</span>
                           <button onClick={() => openEditMsi(item)} className="p-2 rounded-lg text-black/50 dark:text-white/50 hover:text-black dark:hover:text-white transition-all"><Pencil className="w-4 h-4" /></button>
-                          <button onClick={() => deleteMsi(item.id)} className="p-2 rounded-lg text-black/50 dark:text-white/50 hover:text-[#FF6B6B] transition-all"><Trash2 className="w-4 h-4" /></button>
+                          <button onClick={() => deleteMsi(item.id)} className="p-2 rounded-lg text-black/50 dark:text-white/50 hover:text-(--neg) transition-all"><Trash2 className="w-4 h-4" /></button>
                         </div>
                       </div>
                       <div className="h-1 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.06]">
@@ -910,7 +910,7 @@ export default function DashboardPage() {
                         <div className="flex items-center gap-1.5">
                           <span className="text-xs font-semibold text-black/60 dark:text-white/60 tabular-nums">{progress}%</span>
                           <button onClick={() => openEditGoal(g)} className="p-2 rounded-lg text-black/50 dark:text-white/50 hover:text-black dark:hover:text-white transition-all"><Pencil className="w-4 h-4" /></button>
-                          <button onClick={() => deleteGoal(g.id)} className="p-2 rounded-lg text-black/50 dark:text-white/50 hover:text-[#FF6B6B] transition-all"><Trash2 className="w-4 h-4" /></button>
+                          <button onClick={() => deleteGoal(g.id)} className="p-2 rounded-lg text-black/50 dark:text-white/50 hover:text-(--neg) transition-all"><Trash2 className="w-4 h-4" /></button>
                         </div>
                       </div>
                       <div className="h-1 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.06]">
@@ -952,8 +952,8 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2 mb-4">
               <RefreshCw size={15} style={{ color: CORAL }} />
               <h2 className="text-sm font-semibold text-black dark:text-white">Recurrentes</h2>
-              <span className="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[#FF6B6B]/10 text-[#FF6B6B]">{recurring.length}</span>
-              <button onClick={openNewRec} className="ml-auto p-1 rounded-lg bg-[#FF6B6B]/10 text-[#FF6B6B] hover:opacity-80 transition-opacity">
+              <span className="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-(--neg)/10 text-(--neg)">{recurring.length}</span>
+              <button onClick={openNewRec} className="ml-auto p-1 rounded-lg bg-(--neg)/10 text-(--neg) hover:opacity-80 transition-opacity">
                 <Plus size={13} strokeWidth={2.5} />
               </button>
             </div>
@@ -987,7 +987,7 @@ export default function DashboardPage() {
                           )}
                           <span className="text-xs font-semibold text-black/70 dark:text-white/70 tabular-nums">{fmt(Number(e.amount))}</span>
                           <button onClick={() => openEditRec(e)} className="p-2 rounded-lg text-black/50 dark:text-white/50 hover:text-black dark:hover:text-white transition-all"><Pencil className="w-4 h-4" /></button>
-                          <button onClick={() => deleteRec(e.id)} className="p-2 rounded-lg text-black/50 dark:text-white/50 hover:text-[#FF6B6B] transition-all"><Trash2 className="w-4 h-4" /></button>
+                          <button onClick={() => deleteRec(e.id)} className="p-2 rounded-lg text-black/50 dark:text-white/50 hover:text-(--neg) transition-all"><Trash2 className="w-4 h-4" /></button>
                         </div>
                       </div>
                     )
@@ -1035,7 +1035,7 @@ export default function DashboardPage() {
                     onClick={() => mov.kind === 'expense' ? openEditExpense(mov.data) : openEditIncome_pt(mov.incData)}
                     className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors text-left group"
                   >
-                    <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${mov.kind === 'expense' ? (ownerOf(mov.data).allOthers ? 'bg-[#60A5FA]' : 'bg-[#FF4444]') : 'bg-[#34D399]'}`} />
+                    <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${mov.kind === 'expense' ? (ownerOf(mov.data).allOthers ? 'bg-[#60A5FA]' : 'bg-(--neg-strong)') : 'bg-(--pos)'}`} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-black dark:text-white truncate">{mov.name}</p>
                       <p className="text-[11px] text-black/30 dark:text-white/30">
@@ -1057,7 +1057,7 @@ export default function DashboardPage() {
                       </span>
                     )}
                     <span
-                      className={`text-sm font-semibold shrink-0 tabular-nums ${mov.kind === 'expense' ? (ownerOf(mov.data).allOthers ? '' : 'text-[#FF4444]') : 'text-[#34D399]'}`}
+                      className={`text-sm font-semibold shrink-0 tabular-nums ${mov.kind === 'expense' ? (ownerOf(mov.data).allOthers ? '' : 'text-(--neg-strong)') : 'text-(--pos)'}`}
                       style={mov.kind === 'expense' && ownerOf(mov.data).allOthers ? { color: OTHER_COLOR } : undefined}
                     >
                       {mov.kind === 'expense' ? (ownerOf(mov.data).allOthers ? '' : '−') : '+'}{fmt(mov.kind === 'expense' ? ownerOf(mov.data).display : mov.amount)}
@@ -1082,7 +1082,7 @@ export default function DashboardPage() {
                 <span className="h-2 w-2 rounded-sm bg-black/55 dark:bg-white/60" />Positivo
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: `${CORAL}b3` }} />Déficit
+                <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: 'color-mix(in srgb, var(--neg) 70%, transparent)' }} />Déficit
               </span>
             </div>
           </div>
@@ -1730,7 +1730,7 @@ export default function DashboardPage() {
                     onClick={() => mov.kind === 'expense' ? openEditExpense(mov.data) : openEditIncome_pt(mov.incData)}
                     className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors text-left group"
                   >
-                    <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${mov.kind === 'expense' ? (ownerOf(mov.data).allOthers ? 'bg-[#60A5FA]' : 'bg-[#FF4444]') : 'bg-[#34D399]'}`} />
+                    <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${mov.kind === 'expense' ? (ownerOf(mov.data).allOthers ? 'bg-[#60A5FA]' : 'bg-(--neg-strong)') : 'bg-(--pos)'}`} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-black dark:text-white truncate">{mov.label}</p>
                       <p className="text-[11px] text-black/30 dark:text-white/30">
@@ -1750,7 +1750,7 @@ export default function DashboardPage() {
                       </span>
                     )}
                     <span
-                      className={`text-sm font-semibold shrink-0 tabular-nums ${mov.kind === 'expense' ? (ownerOf(mov.data).allOthers ? '' : 'text-[#FF4444]') : 'text-[#34D399]'}`}
+                      className={`text-sm font-semibold shrink-0 tabular-nums ${mov.kind === 'expense' ? (ownerOf(mov.data).allOthers ? '' : 'text-(--neg-strong)') : 'text-(--pos)'}`}
                       style={mov.kind === 'expense' && ownerOf(mov.data).allOthers ? { color: OTHER_COLOR } : undefined}
                     >
                       {mov.kind === 'expense' ? (ownerOf(mov.data).allOthers ? '' : '−') : '+'}{fmt(mov.kind === 'expense' ? ownerOf(mov.data).display : mov.amount)}

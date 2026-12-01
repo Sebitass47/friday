@@ -12,8 +12,8 @@ interface BalanceFlowChartProps {
   compact?: boolean
 }
 
-const CORAL = '#FF6B6B'
-const GREEN = '#34d399'
+const CORAL = 'var(--neg)'
+const GREEN = 'var(--pos)'
 
 const fmt = (n: number) =>
   new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(n)

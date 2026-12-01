@@ -141,7 +141,7 @@ export function CategorySelector({ value, onChange, required, className }: Categ
       )}
 
       {required && !value && (
-        <p className="text-[10px] text-[#FF6B6B]">Selecciona una categoría</p>
+        <p className="text-[10px] text-(--neg)">Selecciona una categoría</p>
       )}
     </div>
   )

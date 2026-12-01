@@ -15,9 +15,9 @@ const buttonVariants = cva(
         ghost:
           "border-transparent bg-transparent text-white hover:bg-white/10",
         destructive:
-          "bg-[#FF4444]/10 text-[#FF4444] border-[#FF4444]/20 hover:bg-[#FF4444]/20",
+          "bg-(--neg-strong)/10 text-(--neg-strong) border-(--neg-strong)/20 hover:bg-(--neg-strong)/20",
         success:
-          "bg-[#A8FF3E]/10 text-[#A8FF3E] border-[#A8FF3E]/20 hover:bg-[#A8FF3E]/20",
+          "bg-(--pos-lime)/10 text-(--pos-lime) border-(--pos-lime)/20 hover:bg-(--pos-lime)/20",
       },
       size: {
         default: "h-9 px-4 gap-2",

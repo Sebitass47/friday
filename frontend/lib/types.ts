@@ -103,6 +103,7 @@ export interface MonthProjection {
 export interface UserSettings {
   carry_debt_forward: boolean
   theme: string | null
+  tour_version: number | null
   hidden_options: Record<string, string[]>
 }
 

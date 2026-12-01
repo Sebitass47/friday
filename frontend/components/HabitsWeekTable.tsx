@@ -192,12 +192,12 @@ export default function HabitsWeekTable({ habits, weekDates, today, loading, onT
                       className={cn(
                         'w-8 h-8 rounded-xl mx-auto flex items-center justify-center transition-all duration-150',
                         done
-                          ? 'shadow-sm'
+                          ? 'shadow-sm habit-done'
                           : isToday
                             ? 'border-2 border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
                             : 'border-2 border-gray-200 dark:border-white/[0.12] hover:border-gray-300 dark:hover:border-white/20'
                       )}
-                      style={done ? { backgroundColor: habitColor(habit.color) } : undefined}
+                      style={done ? ({ backgroundColor: habitColor(habit.color), '--habit-c': habitColor(habit.color) } as React.CSSProperties) : undefined}
                     >
                       {done && <Check size={14} strokeWidth={3} style={{ color: 'var(--habit-check)' }} />}
                     </button>

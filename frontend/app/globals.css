@@ -224,7 +224,7 @@
 }
 /* Terminal: phosphor green on black, monospace */
 [data-theme="terminal"] {
-  --habit-0: #00FF66; --habit-1: #39FF14; --habit-2: #00C8A0; --habit-3: #A6FF00; --habit-4: #FFB000; --habit-5: #00E5FF; --habit-6: #7DFF9B; --habit-7: #00A86B; --habit-8: #5CFFB0; --habit-9: #D4FF3A;
+  --habit-0: #00FF66; --habit-1: #00FF66; --habit-2: #00FF66; --habit-3: #00FF66; --habit-4: #00FF66; --habit-5: #00FF66; --habit-6: #00FF66; --habit-7: #00FF66; --habit-8: #00FF66; --habit-9: #00FF66;
   --habit-check: #000000;
   --brand-from: #00FF66; --brand-to: #00C853; --brand-solid: #00FF66; --brand-on: #000000;
   --brand-soft: rgba(0, 255, 100, 0.14); --brand-text: #00FF66;
@@ -344,4 +344,9 @@
 [data-theme="terminal"] body,
 [data-theme="terminal"] body * {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* Cyberpunk: checked habits glow like neon tubes (--habit-c is set inline per cell) */
+[data-theme="cyberpunk"] .habit-done {
+  box-shadow: 0 0 14px 1px color-mix(in srgb, var(--habit-c) 70%, transparent);
 }

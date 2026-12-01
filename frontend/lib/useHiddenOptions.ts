@@ -11,7 +11,7 @@ let cached: Promise<UserSettings> | null = null
 const listeners = new Set<(s: UserSettings) => void>()
 
 function load(): Promise<UserSettings> {
-  if (!cached) cached = getSettings().catch(() => { cached = null; return { carry_debt_forward: true, hidden_options: {} } })
+  if (!cached) cached = getSettings().catch(() => { cached = null; return { carry_debt_forward: true, theme: null, hidden_options: {} } })
   return cached
 }
 

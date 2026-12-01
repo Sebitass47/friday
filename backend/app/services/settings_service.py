@@ -21,6 +21,8 @@ def update_settings(db: Session, user_id: UUID, data: UserSettingsUpdate) -> Use
         db.add(row)
     if data.carry_debt_forward is not None:
         row.carry_debt_forward = data.carry_debt_forward
+    if data.theme is not None:
+        row.theme = data.theme
     if data.hidden_options is not None:
         row.hidden_options = data.hidden_options
     db.commit()

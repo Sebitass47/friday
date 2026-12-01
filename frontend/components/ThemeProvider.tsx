@@ -2,33 +2,41 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 import { THEMES, DEFAULT_THEME, isThemeId, type ThemeId, type Mode } from '@/lib/themes'
+import { getSettings, updateSettings } from '@/lib/api'
 
 interface ThemeContextType {
-  /** Light or dark base. Every theme but "light" is a dark theme, so existing `dark:` classes keep working. */
+  /** Light or dark base. Every theme but the light ones is a dark theme, so existing `dark:` classes keep working. */
   theme: Mode
   themeId: ThemeId
+  /** Applies the theme now and saves it to the account, so it follows the user to every device */
   setThemeId: (id: ThemeId) => void
-  /** Sidebar shortcut: light <-> the last dark theme used */
-  toggleTheme: () => void
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
+// localStorage is only a cache so the page paints in the right theme before the account's choice arrives
 const KEY = 'friday-theme'
-const LAST_DARK_KEY = 'friday-theme-dark'
+export const AUTHED_EVENT = 'friday:authed'
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeId, setThemeIdState] = useState<ThemeId>(DEFAULT_THEME)
-  const [lastDark, setLastDark] = useState<ThemeId>('dark')
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    // Old installs stored just "dark" | "light": both are valid theme ids
     const saved = localStorage.getItem(KEY)
     if (isThemeId(saved)) setThemeIdState(saved)
-    const savedDark = localStorage.getItem(LAST_DARK_KEY)
-    if (isThemeId(savedDark) && THEMES[savedDark].mode === 'dark') setLastDark(savedDark)
     setMounted(true)
+  }, [])
+
+  // The account's theme wins over this device's cache. AppLayout fires AUTHED_EVENT once a session exists
+  // (also right after logging in, when this provider is already mounted).
+  useEffect(() => {
+    const sync = () => {
+      if (!localStorage.getItem('token')) return
+      getSettings().then(s => { if (isThemeId(s.theme)) setThemeIdState(s.theme) }).catch(() => {})
+    }
+    window.addEventListener(AUTHED_EVENT, sync)
+    return () => window.removeEventListener(AUTHED_EVENT, sync)
   }, [])
 
   const mode = THEMES[themeId].mode
@@ -40,10 +48,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.classList.add(mode)
     root.dataset.theme = themeId
     localStorage.setItem(KEY, themeId)
-    if (mode === 'dark') { localStorage.setItem(LAST_DARK_KEY, themeId); setLastDark(themeId) }
   }, [themeId, mode, mounted])
 
-  const toggleTheme = () => setThemeIdState(mode === 'light' ? lastDark : 'light')
+  const setThemeId = (id: ThemeId) => {
+    setThemeIdState(id)
+    if (localStorage.getItem('token')) updateSettings({ theme: id }).catch(() => {})
+  }
 
   // Evitar flash en SSR
   if (!mounted) {
@@ -51,7 +61,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <ThemeContext.Provider value={{ theme: mode, themeId, setThemeId: setThemeIdState, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme: mode, themeId, setThemeId }}>
       {children}
     </ThemeContext.Provider>
   )

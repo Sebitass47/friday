@@ -4,12 +4,11 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import {
-  LayoutDashboard, Sparkles, Moon, Sun, LogOut, Menu,
+  LayoutDashboard, Sparkles, LogOut, Menu,
   CheckSquare, CalendarDays, Timer, ChevronLeft, StickyNote, Home,
   Download, Target, ListChecks, BarChart3, Settings,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useTheme } from '@/components/ThemeProvider'
 import { useSidebar } from './SidebarContext'
 import PlanetIcon from '@/components/ui/PlanetIcon'
 import { usePush } from '@/lib/usePush'
@@ -30,7 +29,6 @@ const NAV = [
 export default function Sidebar({ hideExternalToggle = false }: { hideExternalToggle?: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
-  const { theme, toggleTheme } = useTheme()
   const { open, toggle } = useSidebar()
 
   // Keeps the push subscription registered on every page. The on/off switch lives in Ajustes.
@@ -121,13 +119,6 @@ export default function Sidebar({ hideExternalToggle = false }: { hideExternalTo
           </button>
         )}
 
-        <button
-          onClick={toggleTheme}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-black/50 dark:text-white/50 transition-all hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white border border-transparent"
-        >
-          {theme === 'dark' ? <Sun size={17} strokeWidth={2} /> : <Moon size={17} strokeWidth={2} />}
-          {theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
-        </button>
         <Link
           href="/ajustes"
           onClick={() => { if (window.innerWidth < 1024) toggle() }}

@@ -6,6 +6,7 @@ import Sidebar from './Sidebar'
 import { useSidebar } from './SidebarContext'
 import AmbientGlow from './AmbientGlow'
 import AssistantFab from '../AssistantSheet'
+import { AUTHED_EVENT } from '../ThemeProvider'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
@@ -19,6 +20,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       router.push('/login')
     } else {
       setReady(true)
+      window.dispatchEvent(new Event(AUTHED_EVENT))
     }
   }, [router])
 

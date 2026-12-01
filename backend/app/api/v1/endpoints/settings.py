@@ -16,6 +16,7 @@ def _to_response(row: UserSettings | None) -> UserSettingsResponse:
         return UserSettingsResponse()
     return UserSettingsResponse(
         carry_debt_forward=bool(row.carry_debt_forward),
+        theme=row.theme,
         hidden_options=row.hidden_options or {},
     )
 

@@ -70,31 +70,26 @@ function OptionChips({ title, options, hidden, onToggle, custom, onDeleteCustom 
 function AppearancePanel() {
   const { themeId, setThemeId } = useTheme()
   return (
-    <Panel title="Apariencia">
+    <Panel title="Tema">
       <p className="text-xs text-black/50 dark:text-white/50">
-        Elige cómo se ve FRIDAY. El botón del menú lateral sigue alternando entre claro y tu último tema oscuro.
+        Cambia por completo el aspecto de FRIDAY. Se guarda en tu cuenta: lo verás igual en todos tus dispositivos hasta que lo cambies.
       </p>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Tema">
         {THEME_LIST.map(t => {
           const on = t.id === themeId
           return (
             <button
-              key={t.id} type="button" onClick={() => setThemeId(t.id)} aria-pressed={on}
-              className={`text-left rounded-2xl border p-2.5 transition-all ${on
-                ? 'border-black/50 dark:border-white/60 bg-black/[0.04] dark:bg-white/[0.07]'
-                : 'border-black/10 dark:border-white/10 hover:border-black/25 dark:hover:border-white/25'}`}
+              key={t.id} type="button" role="radio" aria-checked={on} onClick={() => setThemeId(t.id)}
+              title={t.description}
+              className="rounded-xl px-3 py-2.5 text-sm font-medium text-center truncate transition-transform hover:scale-[1.03]"
+              style={{
+                background: t.preview.bg,
+                color: t.preview.accent,
+                // the selected one gets a ring in its own accent so it reads in any theme
+                boxShadow: on ? `0 0 0 2px ${t.preview.accent}` : `inset 0 0 0 1px ${t.preview.card}`,
+              }}
             >
-              {/* Mini preview: page, a card, the accent and the glow */}
-              <div className="relative h-16 rounded-xl overflow-hidden mb-2.5" style={{ background: t.preview.bg }}>
-                <div className="absolute -top-6 -right-4 w-20 h-20 rounded-full opacity-60 blur-2xl" style={{ background: t.preview.glow }} />
-                <div className="absolute left-2.5 top-2.5 right-12 h-9 rounded-lg" style={{ background: t.preview.card, boxShadow: `inset 0 0 0 1px ${t.preview.accent}33` }}>
-                  <div className="m-2 h-1.5 w-8 rounded-full" style={{ background: t.preview.accent }} />
-                  <div className="mx-2 h-1.5 w-12 rounded-full opacity-40" style={{ background: t.preview.accent }} />
-                </div>
-                <div className="absolute right-2.5 bottom-2.5 w-6 h-6 rounded-full" style={{ background: t.preview.accent }} />
-              </div>
-              <p className="text-sm font-medium text-black dark:text-white">{t.label}{on ? ' ✓' : ''}</p>
-              <p className="text-[11px] text-black/45 dark:text-white/45">{t.description}</p>
+              {on ? '✓ ' : ''}{t.label}
             </button>
           )
         })}

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import today_local
 from app.models.account import Account, AccountType
-from app.models.people import Person, PersonDebt, PersonPayment, PaymentAllocation
+from app.models.people import Person, PersonDebt, PersonPayment, PaymentAllocation, InstallmentShare, RecurringShare
 from app.schemas.people import PaymentCreate
 
 ZERO = Decimal("0")
@@ -72,6 +72,12 @@ def delete_person(db: Session, user_id: UUID, person_id: UUID) -> None:
     p = _get(db, user_id, person_id)
     if db.query(PersonDebt).filter(PersonDebt.person_id == p.id, PersonDebt.amount > PersonDebt.settled_amount).count():
         raise ValueError("Esa persona todavía tiene cobros pendientes")
+    # Their share of a live MSI / recurring would vanish and future charges would stop splitting
+    if (
+        db.query(InstallmentShare).filter(InstallmentShare.person_id == p.id).count()
+        or db.query(RecurringShare).filter(RecurringShare.person_id == p.id).count()
+    ):
+        raise ValueError("Esa persona participa en un MSI o recurrente compartido; quítala de ahí primero")
     db.delete(p)
     db.commit()
 

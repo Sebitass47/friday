@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import AppLayout from '@/components/layout/AppLayout'
-import { getSettings, updateSettings, getMonthlyIncome, setMonthlyIncome, getCategories, deleteCategory } from '@/lib/api'
-import type { MonthlyIncome, CustomCategory } from '@/lib/types'
+import { getSettings, updateSettings, getMonthlyIncome, setMonthlyIncome, getCategories, deleteCategory, getPeople, deletePerson } from '@/lib/api'
+import type { MonthlyIncome, CustomCategory, Person } from '@/lib/types'
 import { publishSettings, type HiddenList } from '@/lib/useHiddenOptions'
 import { EVENT_LABELS, REMINDER_LABELS, NOTE_LABELS } from '@/lib/labels'
 
@@ -71,6 +71,8 @@ export default function AjustesPage() {
   const [hidden, setHidden] = useState<Record<string, string[]>>({})
   const [expenseDefaults, setExpenseDefaults] = useState<string[]>([])
   const [customCats, setCustomCats] = useState<CustomCategory[]>([])
+  const [people, setPeople] = useState<Person[]>([])
+  const [confirmId, setConfirmId] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(true)
   const [saving, setSaving] = useState<boolean>(false)
   const [msg, setMsg] = useState<string>('')
@@ -78,6 +80,7 @@ export default function AjustesPage() {
   useEffect(() => {
     Promise.all([
       getSettings().then(s => { setCarry(s.carry_debt_forward); setHidden(s.hidden_options ?? {}) }).catch(() => {}),
+      getPeople().then(setPeople).catch(() => {}),
       getCategories().then(c => { setExpenseDefaults(c.default); setCustomCats(c.custom) }).catch(() => {}),
       getMonthlyIncome().then(i => { setIncome(i); setAmount(String(i.amount)); setDay(String(i.cycle_start_day)) }).catch(() => {}),
     ]).finally(() => setLoading(false))
@@ -95,6 +98,18 @@ export default function AjustesPage() {
     const next = { ...hidden, [list]: current.includes(name) ? current.filter(x => x !== name) : [...current, name] }
     setHidden(next)
     try { publishSettings(await updateSettings({ hidden_options: next })) } catch { setHidden(prev); setMsg('No se pudo guardar') }
+  }
+
+  // Two taps (the first arms it for 2.5 s), like the other delete buttons in the app
+  async function removePerson(p: Person) {
+    if (confirmId !== p.id) {
+      setConfirmId(p.id)
+      setTimeout(() => setConfirmId(cur => (cur === p.id ? '' : cur)), 2500)
+      return
+    }
+    setConfirmId(''); setMsg('')
+    try { await deletePerson(p.id); setPeople(prev => prev.filter(x => x.id !== p.id)) }
+    catch (e: unknown) { setMsg(e instanceof Error ? e.message : 'No se pudo eliminar') }
   }
 
   async function removeCustom(c: CustomCategory) {
@@ -147,6 +162,33 @@ export default function AjustesPage() {
           <OptionChips title="Eventos" options={EVENT_LABELS} hidden={hidden.event_labels ?? []} onToggle={n => toggleHidden('event_labels', n)} />
           <OptionChips title="Recordatorios" options={REMINDER_LABELS} hidden={hidden.reminder_labels ?? []} onToggle={n => toggleHidden('reminder_labels', n)} />
           <OptionChips title="Notas" options={NOTE_LABELS} hidden={hidden.note_labels ?? []} onToggle={n => toggleHidden('note_labels', n)} />
+        </Panel>
+
+        <Panel title="Personas (gastos compartidos)">
+          <p className="text-xs text-black/50 dark:text-white/50">
+            Se crean al dividir un gasto. Para eliminar a alguien no debe deberte nada ni estar en un MSI o recurrente compartido. Al eliminarla se borra también su historial de cobros.
+          </p>
+          {people.length === 0 && !loading && <p className="text-xs text-black/40 dark:text-white/40">Aún no hay personas.</p>}
+          <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+            {people.map(p => (
+              <div key={p.id} className="flex items-center justify-between gap-3 py-2">
+                <div className="min-w-0">
+                  <p className="text-sm text-black dark:text-white truncate">{p.name}</p>
+                  <p className="text-[11px] text-black/40 dark:text-white/40">
+                    {p.pending_total > 0 ? `Te debe $${Number(p.pending_total).toLocaleString('es-MX', { maximumFractionDigits: 2 })}` : 'Sin pendientes'}
+                  </p>
+                </div>
+                <button
+                  type="button" onClick={() => removePerson(p)} disabled={p.pending_total > 0}
+                  className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${confirmId === p.id
+                    ? 'bg-red-500 border-red-500 text-white'
+                    : 'border-black/10 dark:border-white/10 text-black/60 dark:text-white/60 hover:border-red-500/50 hover:text-red-500'}`}
+                >
+                  {confirmId === p.id ? '¿Seguro?' : 'Eliminar'}
+                </button>
+              </div>
+            ))}
+          </div>
         </Panel>
 
         <Panel title="Ciclo e ingreso mensual">

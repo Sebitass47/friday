@@ -19,3 +19,4 @@ from app.models.activity_log import ActivityLog
 from app.models.digest_settings import DigestSettings
 from app.models.people import Person, InstallmentShare, PersonDebt, PersonPayment, PaymentAllocation, StatementCheck, RecurringShare, RecurringCharge
 from app.models.ai_usage import AiUsage
+from app.models.user_settings import UserSettings

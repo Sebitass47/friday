@@ -96,7 +96,12 @@ export interface MonthProjection {
   savings_contributions: number
   cash_debit_spent: number
   credit_spent: number
+  carried_debt: number
   available: number
+}
+
+export interface UserSettings {
+  carry_debt_forward: boolean
 }
 
 export interface ProjectionResponse {

@@ -287,8 +287,7 @@ def charge_recurring_expenses():
         db.close()
 
 
-DEBT_CATEGORY = "Deuda"
-DEBT_EXPENSE_NAME = "Deuda del ciclo anterior"
+from app.services.projection_service import DEBT_CATEGORY, DEBT_EXPENSE_NAME  # noqa: E402
 
 
 @celery.task(name="app.tasks.carry_over_negative_balance")
@@ -304,6 +303,7 @@ def carry_over_negative_balance():
     from app.models.enums import PaymentMethod
     from app.models.monthly_income import MonthlyIncome
     from app.services.projection_service import calculate_projection
+    from app.services.settings_service import carry_debt_forward
 
     db = SessionLocal()
     try:
@@ -314,6 +314,9 @@ def carry_over_negative_balance():
         for mi in db.query(MonthlyIncome).all():
             # Only users whose cycle ends today (tomorrow starts a new cycle)
             if _current_cycle_start(next_start, mi.cycle_start_day or 1) != next_start:
+                continue
+
+            if not carry_debt_forward(db, mi.user_id):
                 continue
 
             already = db.query(Expense).filter(

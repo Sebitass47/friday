@@ -16,6 +16,8 @@ class MonthProjection(BaseModel):
     savings_contributions: Decimal
     cash_debit_spent: Decimal
     credit_spent: Decimal
+    # Shortfall of the previous cycle that this one has to cover (0 when settings turn it off)
+    carried_debt: Decimal = Decimal("0")
     available: Decimal
 
 

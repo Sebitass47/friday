@@ -69,7 +69,7 @@ Todo vive en `frontend/app/dashboard/page.tsx` (un archivo grande, ~1200 líneas
 - Proyección 12 meses — `ProjectionChart.tsx`, gráfica de barras SVG pura (al fondo de la página)
 - Simulador MSI — integrado al fondo, después de la proyección (ya no es página separada)
 
-**Deuda automática del ciclo:** tarea Celery `carry_over_negative_balance` (23:55 hora MX, `app/tasks.py`). El último día de cada ciclo, si el disponible es negativo, crea un gasto en efectivo sin cuenta, categoría `Deuda`, nombre "Deuda del ciclo anterior", fechado el primer día del ciclo nuevo, por el monto adeudado (idempotente por usuario/fecha). El usuario puede borrarlo si no lo quiere.
+**Deuda automática del ciclo:** tarea Celery `carry_over_negative_balance` (23:55 hora MX, `app/tasks.py`). El último día de cada ciclo, si el disponible es negativo, crea un gasto en efectivo sin cuenta, categoría `Deuda`, nombre "Deuda del ciclo anterior", fechado el primer día del ciclo nuevo, por el monto adeudado (idempotente por usuario/fecha). El usuario puede borrarlo si no lo quiere. **La proyección ya la descuenta antes de que exista:** `projection_service._project_cycles` resta de cada ciclo el saldo negativo del anterior (`MonthProjection.carried_debt`, en cadena: si el siguiente también queda negativo, se arrastra otra vez) y el tooltip de la gráfica de 12 meses muestra "Deuda del ciclo anterior". Si el gasto `Deuda` ya está registrado dentro de ese ciclo no se duplica (`_booked_debt_for_cycle`). El ciclo en curso no se ve afectado: para cubrir la deuda basta registrar un ingreso. Se apaga en **Ajustes** (`user_settings.carry_debt_forward`, default activado); apagado, tampoco se crea el gasto automático.
 
 **Registrar transacción** (botón "Registrar" en header + FAB flotante `QuickTransactionFAB.tsx`):
 - Gasto: efectivo / débito / crédito, categoría opcional
@@ -227,6 +227,10 @@ Cada elemento **le pertenece a quien lo crea** y puede compartirse **por element
 - **Notificaciones push:** los avisos de recordatorios y eventos compartidos le llegan al dueño y a todos los invitados (`_task_subscriptions` en `tasks.py`).
 - Backend: tablas `shares` (polimórfica: `resource_type` `task`|`list` + `resource_id`) y `contacts`; `share_service.py` (acceso, anotado de `is_owner/owner_name/shared_with`, share/unshare, contactos); las consultas de tareas y listas incluyen lo compartido contigo vía `_access()`.
 
+### Ajustes (`/ajustes`)
+
+Preferencias por usuario (tabla `user_settings`, sin fila = valores por defecto; `GET/PUT /settings/`). Hoy tiene: interruptor **Arrastrar saldo negativo al siguiente ciclo** y edición de **ingreso mensual** y **día de inicio del ciclo** (reusa `PUT /monthly-income/` conservando la cuenta). Pendiente (Sebastian lo pidió): quitar categorías de gastos/eventos/recordatorios de la lista. Aquí deben ir las futuras preferencias.
+
 ### Estadísticas (`/estadisticas`)
 
 Tres pestañas, todo se calcula en el backend (`stats_service.py`, `GET /stats/`) y las gráficas son SVG/divs puros:
@@ -290,6 +294,7 @@ tasks.py             CRUD /tasks/ + POST /{id}/complete + subtasks CRUD
 notes.py             CRUD /notes/ + POST /{id}/toggle-pin
 lists.py             GET/POST /lists/, PUT/DELETE /lists/{id}, POST /lists/{id}/items, PUT/DELETE /lists/{id}/items/{item_id}, POST /lists/{id}/clear-completed
 stats.py             GET /stats/ (hábitos, recordatorios, listas y finanzas en una sola respuesta)
+settings.py          GET/PUT /settings/ (carry_debt_forward)
 people.py            CRUD /people/, GET /people/{id}/pending, GET|POST /people/{id}/payments, DELETE /people/payments/{id}, GET /closing/?month=&year=, PUT /closing/check
 digest.py            GET/PUT /digest/settings, POST /digest/test?kind=&send=
 shares.py            POST /shares/lookup, POST /shares/ {resource_type, resource_id, email}, DELETE /shares/{type}/{id}/{user_id}, GET /contacts/, DELETE /contacts/{user_id}
@@ -328,10 +333,11 @@ Todos requieren `Authorization: Bearer <token>` excepto `/auth/register` y `/aut
 | `recurring_shares` / `recurring_charges` | parte de cada persona en un recurrente / bitácora de cada cobro recurrente (nombre, tarjeta, statement, tu parte y total) |
 | `statement_checks` | total real del estado de cuenta por tarjeta+mes (para calcular la diferencia) |
 | `activity_log` | historial append-only para estadísticas: `kind` (`task_done`/`task_missed`/`list_item_done`), `resource_id` (sin FK, sobrevive a borrados), `due_date`, `occurred_at` |
+| `user_settings` | un registro por usuario (opcional): `carry_debt_forward` |
 | `digest_settings` | un registro por usuario: `enabled`, `sunday_on/hour`, `friday_on/hour`, `last_sent_key` |
 | `habit_logs` | FK a habits, date (Date); constraint unique (habit_id, date) — un log por hábito por día |
 
-Migraciones numeradas `0001`–`0030` en `backend/alembic/versions/`.
+Migraciones numeradas `0001`–`0031` en `backend/alembic/versions/`.
 
 **Zona horaria:** los contenedores corren en UTC. Nunca uses `date.today()` en el backend; usa `today_local()` de `app/core/clock.py` (America/Mexico_City). Si no, después de las 18:00 hora MX el backend ya cree que es el día siguiente (y puede saltar de ciclo).
 
@@ -361,6 +367,7 @@ frontend/
 │   ├── estadisticas/page.tsx       # Estadísticas (Hábitos · Recordatorios y listas · Finanzas)
 │   ├── dashboard/cierre/page.tsx   # Cierre de tarjetas (qué pagar, qué te deben, diferencia con el banco)
 │   ├── listas/page.tsx             # Listas con emoji y elementos marcables
+│   ├── ajustes/page.tsx            # Ajustes (arrastrar deuda, ingreso mensual y día de ciclo)
 │   ├── layout.tsx                  # Root layout con ThemeProvider
 │   └── globals.css
 ├── components/

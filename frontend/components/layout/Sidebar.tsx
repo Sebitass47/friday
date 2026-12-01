@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import {
   LayoutDashboard, Sparkles, Moon, Sun, LogOut, Menu,
   CheckSquare, CalendarDays, Timer, ChevronLeft, StickyNote, Home,
-  Bell, BellOff, Download, Target, ListChecks, BarChart3,
+  Bell, BellOff, Download, Target, ListChecks, BarChart3, Settings,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/components/ThemeProvider'
@@ -26,6 +26,7 @@ const NAV = [
   { href: '/notas',     icon: StickyNote,     label: 'Notas' },
   { href: '/estadisticas', icon: BarChart3,   label: 'Estadísticas' },
   { href: '/focus',     icon: Timer,          label: 'Focus' },
+  { href: '/ajustes',   icon: Settings,       label: 'Ajustes' },
 ]
 
 export default function Sidebar({ hideExternalToggle = false }: { hideExternalToggle?: boolean }) {

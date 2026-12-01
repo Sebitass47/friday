@@ -7,6 +7,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.services.monthly_income_service import get_monthly_income
+from app.services.settings_service import carry_debt_forward
 from app.services.recurring_expense_service import get_recurring_expenses
 from app.services.installment_purchase_service import get_active_installment_purchases
 from app.services.savings_goal_service import get_savings_goals
@@ -20,6 +21,10 @@ from app.schemas.projection import (
     MonthProjection, ProjectionResponse,
     SimulateInstallmentRequest, SimulationResponse,
 )
+
+# The nightly task (app/tasks.py) books the shortfall of a closing cycle as this expense
+DEBT_CATEGORY = "Deuda"
+DEBT_EXPENSE_NAME = "Deuda del ciclo anterior"
 
 MONTHS_ES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
 
@@ -231,6 +236,18 @@ def _credit_expenses_by_statement_month(
     return sum((Decimal(str(e.amount)) for e in expenses), Decimal("0"))
 
 
+def _booked_debt_for_cycle(db: Session, user_id: UUID, cycle_start: date, cycle_end: date) -> Decimal:
+    """Carry-over debt the nightly task already registered inside this cycle (it is counted as a cash expense)."""
+    rows = db.query(Expense).filter(
+        Expense.user_id == user_id,
+        Expense.category == DEBT_CATEGORY,
+        Expense.name == DEBT_EXPENSE_NAME,
+        Expense.date >= cycle_start,
+        Expense.date <= cycle_end,
+    ).all()
+    return sum((Decimal(str(e.amount)) for e in rows), Decimal("0"))
+
+
 # ── Projection builder ────────────────────────────────────────────────────────
 
 def _build_cycle_projection(
@@ -246,6 +263,7 @@ def _build_cycle_projection(
     today: date,
     monthly_income_counts: bool = True,
     extra_installment: Optional[SimulateInstallmentRequest] = None,
+    carried_debt: Decimal = Decimal("0"),
 ) -> MonthProjection:
     is_current = cycle_start <= today <= cycle_end
 
@@ -279,7 +297,7 @@ def _build_cycle_projection(
         if 0 <= cycles_elapsed < extra_installment.total_installments:
             inst_total += extra_installment.monthly_amount
 
-    available = effective_income + extra_income - rec_total - inst_total - sav_total - credit_expenses_total - cash_debit_total
+    available = effective_income + extra_income - rec_total - inst_total - sav_total - credit_expenses_total - cash_debit_total - carried_debt
 
     return MonthProjection(
         month=cycle_start.month,
@@ -293,13 +311,19 @@ def _build_cycle_projection(
         savings_contributions=sav_total,
         cash_debit_spent=cash_debit_total,
         credit_spent=credit_expenses_total,
+        carried_debt=carried_debt,
         available=available,
     )
 
 
 # ── Public API ────────────────────────────────────────────────────────────────
 
-def calculate_projection(db: Session, user_id: UUID, months: int = 12) -> ProjectionResponse:
+def _project_cycles(
+    db: Session,
+    user_id: UUID,
+    months: int,
+    simulation: Optional[SimulateInstallmentRequest] = None,
+) -> List[MonthProjection]:
     income_record = get_monthly_income(db, user_id)
     income = income_record.amount if income_record else Decimal("0")
     cycle_start_day = income_record.cycle_start_day if income_record else 1
@@ -308,17 +332,31 @@ def calculate_projection(db: Session, user_id: UUID, months: int = 12) -> Projec
     recurring = get_recurring_expenses(db, user_id)
     installments = get_active_installment_purchases(db, user_id)
     goals = get_savings_goals(db, user_id)
+    carry = carry_debt_forward(db, user_id)
 
     today = today_local()
-    result = []
+    result: List[MonthProjection] = []
     for i in range(months):
         cycle_start, cycle_end = _nth_cycle_bounds(i, today, cycle_start_day)
+
+        # A negative balance has to be paid out of the next cycle. The nightly task turns it into
+        # a real expense once the cycle closes; until then we subtract it here. If that expense is
+        # already registered inside this cycle it is counted as a cash expense, so don't double it.
+        carried = Decimal("0")
+        if carry and result and result[-1].available < 0:
+            booked = _booked_debt_for_cycle(db, user_id, cycle_start, cycle_end)
+            carried = max(Decimal("0"), -result[-1].available - booked)
+
         result.append(_build_cycle_projection(
             db, user_id, cycle_start, cycle_end,
             income, cycle_start_day, recurring, installments, goals, today, mi_counts,
+            simulation, carried,
         ))
+    return result
 
-    return ProjectionResponse(months=result, total_months=months)
+
+def calculate_projection(db: Session, user_id: UUID, months: int = 12) -> ProjectionResponse:
+    return ProjectionResponse(months=_project_cycles(db, user_id, months), total_months=months)
 
 
 def simulate_projection(
@@ -328,22 +366,9 @@ def simulate_projection(
     months: int = 12,
 ) -> SimulationResponse:
     income_record = get_monthly_income(db, user_id)
-    income = income_record.amount if income_record else Decimal("0")
     cycle_start_day = income_record.cycle_start_day if income_record else 1
-    mi_counts = _monthly_income_counts(income_record)
 
-    recurring = get_recurring_expenses(db, user_id)
-    installments = get_active_installment_purchases(db, user_id)
-    goals = get_savings_goals(db, user_id)
-
-    today = today_local()
-    result = []
-    for i in range(months):
-        cycle_start, cycle_end = _nth_cycle_bounds(i, today, cycle_start_day)
-        result.append(_build_cycle_projection(
-            db, user_id, cycle_start, cycle_end,
-            income, cycle_start_day, recurring, installments, goals, today, mi_counts, simulation,
-        ))
+    result = _project_cycles(db, user_id, months, simulation)
 
     sim_purchase_cycle = _current_cycle_start(simulation.start_date, cycle_start_day)
     impact = sum(

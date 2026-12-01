@@ -20,6 +20,7 @@ from .endpoints.stats import router as stats_router
 from .endpoints.digest import router as digest_router
 from .endpoints.people import router as people_router
 from .endpoints.assistant import router as assistant_router
+from .endpoints.settings import router as settings_router
 
 router = APIRouter()
 router.include_router(auth_router)
@@ -43,3 +44,4 @@ router.include_router(stats_router)
 router.include_router(digest_router)
 router.include_router(people_router)
 router.include_router(assistant_router)
+router.include_router(settings_router)

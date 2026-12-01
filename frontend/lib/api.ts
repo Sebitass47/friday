@@ -2,7 +2,7 @@ import type {
   User, Account, RecurringExpense, InstallmentPurchase,
   SavingsGoal, MonthlyIncome, ProjectionResponse, SimulationResponse,
   Expense, CreditPayment, Income, Task, Subtask, Note, UserList, SharedUser,
-  CategoriesResponse, CustomCategory, Person, PendingDebt, PersonPayment, Closing,
+  CategoriesResponse, CustomCategory, Person, PendingDebt, PersonPayment, Closing, UserSettings,
 } from './types'
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1'
@@ -143,6 +143,15 @@ export async function deleteSavingsGoal(id: string): Promise<void> {
 }
 export async function contributeGoal(id: string, amount: number): Promise<SavingsGoal> {
   return req(`/savings-goals/${id}/contribute`, { method: 'POST', body: JSON.stringify({ amount }) })
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+
+export async function getSettings(): Promise<UserSettings> {
+  return req('/settings/')
+}
+export async function updateSettings(data: Partial<UserSettings>): Promise<UserSettings> {
+  return req('/settings/', { method: 'PUT', body: JSON.stringify(data) })
 }
 
 // ── Monthly Income ────────────────────────────────────────────────────────────

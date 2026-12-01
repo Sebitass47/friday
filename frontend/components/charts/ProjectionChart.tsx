@@ -60,7 +60,7 @@ export default function ProjectionChart({ months, compareMonths }: Props) {
                     <p className="text-black/50 dark:text-white/50">Gastos: <span style={{ color: coral }}>−{fmt((m.cash_debit_spent ?? 0) + (m.credit_spent ?? 0))}</span></p>
                   )}
                   {(m.carried_debt ?? 0) > 0 && (
-                    <p className="text-black/50 dark:text-white/50">Deuda del ciclo anterior: <span style={{ color: coral }}>−{fmt(m.carried_debt)}</span></p>
+                    <p className="text-black/50 dark:text-white/50">Deuda mes anterior: <span style={{ color: coral }}>−{fmt(m.carried_debt)}</span></p>
                   )}
                   <div className="mt-1.5 pt-1.5 border-t border-black/10 dark:border-white/10">
                     <p className="text-black/50 dark:text-white/50">Disponible:{' '}

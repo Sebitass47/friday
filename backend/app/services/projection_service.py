@@ -343,15 +343,23 @@ def _project_cycles(
         # a real expense once the cycle closes; until then we subtract it here. If that expense is
         # already registered inside this cycle it is counted as a cash expense, so don't double it.
         carried = Decimal("0")
-        if carry and result and result[-1].available < 0:
+        booked = Decimal("0")
+        if result:
             booked = _booked_debt_for_cycle(db, user_id, cycle_start, cycle_end)
-            carried = max(Decimal("0"), -result[-1].available - booked)
+            if carry and result[-1].available < 0:
+                carried = max(Decimal("0"), -result[-1].available - booked)
 
-        result.append(_build_cycle_projection(
+        proj = _build_cycle_projection(
             db, user_id, cycle_start, cycle_end,
             income, cycle_start_day, recurring, installments, goals, today, mi_counts,
             simulation, carried,
-        ))
+        )
+        if booked:
+            # Already registered as a cash expense: show it as the "previous cycle debt" line
+            # instead of hiding it inside the spent total (available is unchanged).
+            proj.cash_debit_spent -= booked
+        proj.carried_debt = carried + booked
+        result.append(proj)
     return result
 
 

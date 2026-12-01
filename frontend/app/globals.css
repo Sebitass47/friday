@@ -152,6 +152,9 @@
 :root {
   --surface-0: #FFFFFF; --surface-1: #FFFFFF; --surface-2: #F4F4F5; --surface-side: #FFFFFF;
   --page: #FFFFFF;
+  /* Habit colors by palette slot (lib/habitColor.ts); a theme may repaint them */
+  --habit-0: #6B46E5; --habit-1: #22c55e; --habit-2: #3b82f6; --habit-3: #ec4899; --habit-4: #f59e0b; --habit-5: #06b6d4; --habit-6: #f43f5e; --habit-7: #8b5cf6; --habit-8: #10b981; --habit-9: #f97316;
+  --habit-check: #FFFFFF;
   /* Brand accent (greeting name, assistant button, Notas…): each theme sets its own */
   --brand-from: #FF6B9D; --brand-to: #6B46E5; --brand-solid: #6B46E5; --brand-on: #FFFFFF;
   --brand-soft: rgba(107, 70, 229, 0.15); --brand-text: #6B46E5;
@@ -166,6 +169,8 @@
 
 /* Cyberpunk: neon cyan + magenta on deep violet */
 [data-theme="cyberpunk"] {
+  --habit-0: #B26BFF; --habit-1: #39FF88; --habit-2: #00B7FF; --habit-3: #FF2BD6; --habit-4: #FFE600; --habit-5: #00F0FF; --habit-6: #FF3B7A; --habit-7: #7C4DFF; --habit-8: #00FFA3; --habit-9: #FF8A00;
+  --habit-check: #06041A;
   --brand-from: #00F0FF; --brand-to: #FF2BD6; --brand-solid: #00F0FF; --brand-on: #06041A;
   --brand-soft: rgba(0, 240, 255, 0.15); --brand-text: #00F0FF;
   --color-white: #E6FDFF;
@@ -219,6 +224,8 @@
 }
 /* Terminal: phosphor green on black, monospace */
 [data-theme="terminal"] {
+  --habit-0: #00FF66; --habit-1: #39FF14; --habit-2: #00C8A0; --habit-3: #A6FF00; --habit-4: #FFB000; --habit-5: #00E5FF; --habit-6: #7DFF9B; --habit-7: #00A86B; --habit-8: #5CFFB0; --habit-9: #D4FF3A;
+  --habit-check: #000000;
   --brand-from: #00FF66; --brand-to: #00C853; --brand-solid: #00FF66; --brand-on: #000000;
   --brand-soft: rgba(0, 255, 100, 0.14); --brand-text: #00FF66;
   --color-white: #B6FFCB;

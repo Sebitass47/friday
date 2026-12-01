@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Habit } from '@/lib/types'
+import { habitColor } from '@/lib/habitColor'
 
 const DAYS_ES = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM']
 const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
@@ -196,9 +197,9 @@ export default function HabitsWeekTable({ habits, weekDates, today, loading, onT
                             ? 'border-2 border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'
                             : 'border-2 border-gray-200 dark:border-white/[0.12] hover:border-gray-300 dark:hover:border-white/20'
                       )}
-                      style={done ? { backgroundColor: habit.color } : undefined}
+                      style={done ? { backgroundColor: habitColor(habit.color) } : undefined}
                     >
-                      {done && <Check size={14} strokeWidth={3} className="text-white" />}
+                      {done && <Check size={14} strokeWidth={3} style={{ color: 'var(--habit-check)' }} />}
                     </button>
                   </td>
                 )
@@ -206,7 +207,7 @@ export default function HabitsWeekTable({ habits, weekDates, today, loading, onT
               <td className="py-4 px-3 text-center">
                 <span
                   className="text-sm font-semibold"
-                  style={{ color: habit.week_percentage > 0 ? habit.color : undefined }}
+                  style={{ color: habit.week_percentage > 0 ? habitColor(habit.color) : undefined }}
                 >
                   {habit.week_percentage > 0
                     ? `${habit.week_percentage}%`

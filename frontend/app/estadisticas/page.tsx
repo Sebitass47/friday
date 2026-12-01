@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import AppLayout from '@/components/layout/AppLayout'
 import { getStats } from '@/lib/api'
+import { habitColor } from '@/lib/habitColor'
 import type { Stats, HabitStats, FinanceStats, HeatCell } from '@/lib/types'
 
 type Tab = 'habitos' | 'tareas' | 'finanzas'
@@ -141,7 +142,7 @@ function HabitsTab({ h }: { h: HabitStats | null }) {
           {h.per_habit.map(p => (
             <div key={p.id} className="py-3 first:pt-0 last:pb-0 grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,1.4fr)_1fr_auto] gap-x-6 gap-y-2 items-center">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: p.color }} />
+                <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: habitColor(p.color) }} />
                 <span className="text-sm font-medium truncate text-black dark:text-white">{p.name}</span>
               </div>
               <div className="text-right sm:order-3 text-xs text-black/50 dark:text-white/50 tabular-nums whitespace-nowrap">
@@ -151,7 +152,7 @@ function HabitsTab({ h }: { h: HabitStats | null }) {
                 <div className="flex justify-between text-[11px] text-black/45 dark:text-white/45">
                   <span>Semana {p.week_pct}%</span><span>30 días {p.month_pct}%</span>
                 </div>
-                <Bar pct={p.month_pct} color={p.color} />
+                <Bar pct={p.month_pct} color={habitColor(p.color)} />
               </div>
             </div>
           ))}

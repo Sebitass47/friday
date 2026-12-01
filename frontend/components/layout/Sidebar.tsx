@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import {
   LayoutDashboard, Sparkles, Moon, Sun, LogOut, Menu,
   CheckSquare, CalendarDays, Timer, ChevronLeft, StickyNote, Home,
-  Bell, BellOff, Download, Target, ListChecks, BarChart3, Settings,
+  Download, Target, ListChecks, BarChart3, Settings,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/components/ThemeProvider'
@@ -33,13 +33,8 @@ export default function Sidebar({ hideExternalToggle = false }: { hideExternalTo
   const { theme, toggleTheme } = useTheme()
   const { open, toggle } = useSidebar()
 
-  // Push notifications (shared with Ajustes); the sidebar re-registers the subscription on every page
-  const push = usePush(true)
-  const pushSubscribed = push.subscribed
-  const pushLoading = push.loading
-  const testResult = push.result
-  const isIosNonPwa = push.isIosNonPwa
-  const togglePush = push.toggle
+  // Keeps the push subscription registered on every page. The on/off switch lives in Ajustes.
+  usePush(true)
 
   // PWA install
   const [installPrompt, setInstallPrompt] = useState<Event & { prompt: () => Promise<void> } | null>(null)
@@ -115,40 +110,6 @@ export default function Sidebar({ hideExternalToggle = false }: { hideExternalTo
       {/* Bottom */}
       <div className="border-t border-black/[0.06] dark:border-white/[0.06] p-3 space-y-1">
         <OfflineBadge />
-        {/* Push notifications */}
-        {isIosNonPwa ? (
-          <div className="px-3 py-2.5 rounded-xl border border-amber-500/20 bg-amber-500/[0.06]">
-            <p className="text-xs font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-              <Bell size={13} />
-              Notificaciones en iOS
-            </p>
-            <p className="text-[11px] text-black/50 dark:text-white/40 mt-1 leading-relaxed">
-              Agrega FRIDAY a tu pantalla de inicio: <span className="font-medium">Compartir → Agregar a inicio</span>. Luego actívalas desde la app instalada.
-            </p>
-          </div>
-        ) : push.supported && (
-          <div className="space-y-1">
-            <button
-              onClick={togglePush}
-              disabled={pushLoading}
-              className={cn(
-                'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all border disabled:opacity-50',
-                pushSubscribed
-                  ? 'bg-black/[0.07] dark:bg-white/10 text-black dark:text-white border-black/15 dark:border-white/15'
-                  : 'text-black/50 dark:text-white/50 hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white border-transparent'
-              )}
-            >
-              {pushSubscribed ? <Bell size={17} strokeWidth={2} /> : <BellOff size={17} strokeWidth={2} />}
-              {pushSubscribed ? 'Notificaciones activas' : 'Activar notificaciones'}
-            </button>
-            {testResult && (
-              <p className="text-[11px] px-3 py-1.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.04] text-black/60 dark:text-white/50">
-                {testResult}
-              </p>
-            )}
-          </div>
-        )}
-
         {/* PWA install */}
         {!installed && installPrompt && (
           <button

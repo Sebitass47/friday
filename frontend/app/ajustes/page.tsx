@@ -6,6 +6,7 @@ import { getSettings, updateSettings, getMonthlyIncome, setMonthlyIncome, getCat
 import type { MonthlyIncome, CustomCategory, Person } from '@/lib/types'
 import { publishSettings, type HiddenList } from '@/lib/useHiddenOptions'
 import { usePush } from '@/lib/usePush'
+import { useTheme } from '@/components/ThemeProvider'
 import { EVENT_LABELS, REMINDER_LABELS, NOTE_LABELS } from '@/lib/labels'
 
 const inputCls = 'w-full bg-black/[0.03] dark:bg-white/[0.03] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-black/40 dark:focus:border-white/40 transition-colors'
@@ -61,6 +62,19 @@ function OptionChips({ title, options, hidden, onToggle, custom, onDeleteCustom 
         ))}
       </div>
     </div>
+  )
+}
+
+// Its own component: useTheme only works inside AppLayout (the provider has no context until mounted)
+function AppearancePanel() {
+  const { theme, toggleTheme } = useTheme()
+  return (
+    <Panel title="Apariencia">
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm font-medium text-black dark:text-white">Modo oscuro</p>
+        <Toggle on={theme === 'dark'} onChange={() => toggleTheme()} />
+      </div>
+    </Panel>
   )
 }
 
@@ -138,6 +152,8 @@ export default function AjustesPage() {
     <AppLayout>
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
         <h1 className="text-2xl font-semibold text-black dark:text-white">Ajustes</h1>
+
+        <AppearancePanel />
 
         <Panel title="Notificaciones">
           {push.isIosNonPwa ? (

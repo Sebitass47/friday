@@ -151,10 +151,12 @@
    Dark themes also carry the .dark class (set by ThemeProvider) so every dark: variant applies. */
 :root {
   --surface-0: #FFFFFF; --surface-1: #FFFFFF; --surface-2: #F4F4F5; --surface-side: #FFFFFF;
+  --page: #FFFFFF;
   --glow-1: rgba(107, 70, 229, 0.24); --glow-2: rgba(255, 107, 157, 0.2); --glow-3: rgba(59, 130, 246, 0.18);
 }
 .dark {
   --surface-0: #0A0A0A; --surface-1: #141414; --surface-2: #1A1A1A; --surface-side: #0D0D0D;
+  --page: var(--surface-0);
   --glow-1: rgba(107, 70, 229, 0.32); --glow-2: rgba(255, 107, 157, 0.24); --glow-3: rgba(59, 130, 246, 0.2);
 }
 
@@ -179,6 +181,71 @@
   --primary: #7AA2FF; --primary-foreground: #060B1A; --ring: #7AA2FF; --accent: #12204A;
   --border: rgba(140, 170, 255, 0.18); --input: rgba(140, 170, 255, 0.2);
   --sidebar: #080F22; --sidebar-border: rgba(140, 170, 255, 0.14);
+}
+
+/* Forest: emerald on near-black */
+[data-theme="forest"] {
+  --color-white: #E8FFF3;
+  --surface-0: #07110D; --surface-1: #0D1F18; --surface-2: #142C23; --surface-side: #0A1612;
+  --glow-1: rgba(16, 185, 129, 0.26); --glow-2: rgba(20, 184, 166, 0.20); --glow-3: rgba(34, 197, 94, 0.16);
+  --background: #07110D; --card: #0D1F18; --popover: #0D1F18; --secondary: #142C23; --muted: #142C23; --accent: #142C23;
+  --muted-foreground: rgba(200, 240, 220, 0.64);
+  --primary: #34D399; --primary-foreground: #05110B; --ring: #34D399;
+  --border: rgba(110, 220, 160, 0.20); --input: rgba(110, 220, 160, 0.24);
+  --sidebar: #0A1612; --sidebar-border: rgba(110, 220, 160, 0.16);
+}
+/* Sunset: orange and pink on wine */
+[data-theme="sunset"] {
+  --color-white: #FFF1EA;
+  --surface-0: #1A0B14; --surface-1: #26111D; --surface-2: #331828; --surface-side: #1F0D18;
+  --glow-1: rgba(255, 106, 60, 0.30); --glow-2: rgba(224, 69, 123, 0.26); --glow-3: rgba(251, 146, 60, 0.18);
+  --background: #1A0B14; --card: #26111D; --popover: #26111D; --secondary: #331828; --muted: #331828; --accent: #331828;
+  --muted-foreground: rgba(255, 225, 210, 0.64);
+  --primary: #FF8A5B; --primary-foreground: #1A0B14; --ring: #FF8A5B;
+  --border: rgba(255, 150, 100, 0.22); --input: rgba(255, 150, 100, 0.26);
+  --sidebar: #1F0D18; --sidebar-border: rgba(255, 150, 100, 0.16);
+}
+/* Terminal: phosphor green on black, monospace */
+[data-theme="terminal"] {
+  --color-white: #B6FFCB;
+  --surface-0: #000000; --surface-1: #06120A; --surface-2: #0B1D10; --surface-side: #030803;
+  --glow-1: rgba(0, 255, 100, 0.10); --glow-2: rgba(0, 160, 80, 0.10); --glow-3: rgba(0, 200, 90, 0.06);
+  --background: #000000; --card: #06120A; --popover: #06120A; --secondary: #0B1D10; --muted: #0B1D10; --accent: #0B1D10;
+  --muted-foreground: rgba(120, 255, 160, 0.64);
+  --primary: #00FF66; --primary-foreground: #000000; --ring: #00FF66;
+  --border: rgba(0, 255, 100, 0.30); --input: rgba(0, 255, 100, 0.32);
+  --sidebar: #030803; --sidebar-border: rgba(0, 255, 100, 0.20);
+}
+/* Revolut: violet and blue on ink */
+[data-theme="revolut"] {
+  --color-white: #FFFFFF;
+  --surface-0: #0B0B14; --surface-1: #14141F; --surface-2: #1C1C2B; --surface-side: #0E0E1A;
+  --glow-1: rgba(108, 71, 255, 0.34); --glow-2: rgba(0, 163, 255, 0.20); --glow-3: rgba(139, 92, 246, 0.18);
+  --background: #0B0B14; --card: #14141F; --popover: #14141F; --secondary: #1C1C2B; --muted: #1C1C2B; --accent: #1C1C2B;
+  --muted-foreground: rgba(255, 255, 255, 0.62);
+  --primary: #8B6CFF; --primary-foreground: #0B0B14; --ring: #8B6CFF;
+  --border: rgba(255, 255, 255, 0.11); --input: rgba(255, 255, 255, 0.14);
+  --sidebar: #0E0E1A; --sidebar-border: rgba(255, 255, 255, 0.08);
+}
+/* Magnate: black and gold */
+[data-theme="magnate"] {
+  --color-white: #F3E7C9;
+  --surface-0: #0A0805; --surface-1: #15110A; --surface-2: #1F1810; --surface-side: #0D0A06;
+  --glow-1: rgba(212, 175, 55, 0.22); --glow-2: rgba(150, 100, 20, 0.18); --glow-3: rgba(255, 215, 120, 0.10);
+  --background: #0A0805; --card: #15110A; --popover: #15110A; --secondary: #1F1810; --muted: #1F1810; --accent: #1F1810;
+  --muted-foreground: rgba(243, 231, 201, 0.62);
+  --primary: #D4AF37; --primary-foreground: #0A0805; --ring: #D4AF37;
+  --border: rgba(212, 175, 55, 0.26); --input: rgba(212, 175, 55, 0.30);
+  --sidebar: #0D0A06; --sidebar-border: rgba(212, 175, 55, 0.18);
+}
+/* Sakura: a LIGHT theme. --color-black is the "ink" of light mode (text-black, border-black/10 …) */
+[data-theme="sakura"] {
+  --color-black: #3A1626;
+  --page: #FFF4F7;
+  --glow-1: rgba(244, 114, 182, 0.30); --glow-2: rgba(251, 146, 60, 0.18); --glow-3: rgba(236, 72, 153, 0.16);
+  --primary: #C2336B; --primary-foreground: #FFFFFF; --ring: #C2336B; --accent: #FDE7EF;
+  --border: rgba(190, 90, 130, 0.20); --input: rgba(190, 90, 130, 0.22);
+  --muted-foreground: rgba(58, 22, 38, 0.64);
 }
 
 @layer components {
@@ -222,4 +289,32 @@
   background: linear-gradient(135deg, rgba(120, 160, 255, 0.10) 0%, rgba(120, 160, 255, 0.04) 100%);
   border-color: rgba(140, 170, 255, 0.18);
   box-shadow: 0 10px 30px -10px rgba(0, 0, 20, 0.7), inset 0 1px 0 rgba(160, 190, 255, 0.18);
+}
+
+[data-theme="sakura"] .glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 240, 246, 0.58) 100%);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(190, 90, 130, 0.10), 0 10px 30px -8px rgba(194, 51, 107, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+[data-theme="magnate"] .glass {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.10) 0%, rgba(212, 175, 55, 0.03) 100%);
+  border-color: rgba(212, 175, 55, 0.28);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 223, 128, 0.20);
+}
+[data-theme="revolut"] .glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+/* Terminal: flat, sharp, monospace everywhere (inline-styled brand text keeps its own font) */
+[data-theme="terminal"] .glass {
+  background: rgba(0, 255, 100, 0.04);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: rgba(0, 255, 100, 0.30);
+  box-shadow: none;
+}
+[data-theme="terminal"],
+[data-theme="terminal"] body,
+[data-theme="terminal"] body * {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }

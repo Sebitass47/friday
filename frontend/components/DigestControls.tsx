@@ -27,7 +27,7 @@ function SummaryModal({ kind, onClose }: { kind: Kind; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
-      <div className="relative w-full max-w-md rounded-2xl p-5 bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 shadow-2xl" onClick={e => e.stopPropagation()}>
+      <div className="relative w-full max-w-md rounded-2xl p-5 bg-white dark:bg-(--surface-1) border border-black/10 dark:border-white/10 shadow-2xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between mb-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-black/40 dark:text-white/40">Resumen · {KIND_LABEL[kind]}</p>

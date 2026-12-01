@@ -158,7 +158,7 @@ export default function Sidebar({ hideExternalToggle = false }: { hideExternalTo
       {!open && !hideExternalToggle && (
         <button
           onClick={toggle}
-          className="fixed top-4 left-4 z-50 flex h-10 w-10 items-center justify-center rounded-xl bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 text-black dark:text-white shadow-sm transition-all hover:shadow-md"
+          className="fixed top-4 left-4 z-50 flex h-10 w-10 items-center justify-center rounded-xl bg-white dark:bg-(--surface-1) border border-black/10 dark:border-white/10 text-black dark:text-white shadow-sm transition-all hover:shadow-md"
         >
           <Menu size={18} />
         </button>
@@ -175,7 +175,7 @@ export default function Sidebar({ hideExternalToggle = false }: { hideExternalTo
       {/* Sidebar panel */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-white/98 dark:bg-[#0D0D0D]/98 backdrop-blur-xl border-r border-black/[0.06] dark:border-white/[0.06] transition-transform duration-300',
+          'fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-white/98 dark:bg-(--surface-side)/98 backdrop-blur-xl border-r border-black/[0.06] dark:border-white/[0.06] transition-transform duration-300',
           open ? 'translate-x-0' : '-translate-x-full'
         )}
       >

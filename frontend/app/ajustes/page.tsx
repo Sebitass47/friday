@@ -7,6 +7,7 @@ import type { MonthlyIncome, CustomCategory, Person } from '@/lib/types'
 import { publishSettings, type HiddenList } from '@/lib/useHiddenOptions'
 import { usePush } from '@/lib/usePush'
 import { useTheme } from '@/components/ThemeProvider'
+import { THEME_LIST } from '@/lib/themes'
 import { EVENT_LABELS, REMINDER_LABELS, NOTE_LABELS } from '@/lib/labels'
 
 const inputCls = 'w-full bg-black/[0.03] dark:bg-white/[0.03] border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-black/40 dark:focus:border-white/40 transition-colors'
@@ -67,12 +68,36 @@ function OptionChips({ title, options, hidden, onToggle, custom, onDeleteCustom 
 
 // Its own component: useTheme only works inside AppLayout (the provider has no context until mounted)
 function AppearancePanel() {
-  const { theme, toggleTheme } = useTheme()
+  const { themeId, setThemeId } = useTheme()
   return (
     <Panel title="Apariencia">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-sm font-medium text-black dark:text-white">Modo oscuro</p>
-        <Toggle on={theme === 'dark'} onChange={() => toggleTheme()} />
+      <p className="text-xs text-black/50 dark:text-white/50">
+        Elige cómo se ve FRIDAY. El botón del menú lateral sigue alternando entre claro y tu último tema oscuro.
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        {THEME_LIST.map(t => {
+          const on = t.id === themeId
+          return (
+            <button
+              key={t.id} type="button" onClick={() => setThemeId(t.id)} aria-pressed={on}
+              className={`text-left rounded-2xl border p-2.5 transition-all ${on
+                ? 'border-black/50 dark:border-white/60 bg-black/[0.04] dark:bg-white/[0.07]'
+                : 'border-black/10 dark:border-white/10 hover:border-black/25 dark:hover:border-white/25'}`}
+            >
+              {/* Mini preview: page, a card, the accent and the glow */}
+              <div className="relative h-16 rounded-xl overflow-hidden mb-2.5" style={{ background: t.preview.bg }}>
+                <div className="absolute -top-6 -right-4 w-20 h-20 rounded-full opacity-60 blur-2xl" style={{ background: t.preview.glow }} />
+                <div className="absolute left-2.5 top-2.5 right-12 h-9 rounded-lg" style={{ background: t.preview.card, boxShadow: `inset 0 0 0 1px ${t.preview.accent}33` }}>
+                  <div className="m-2 h-1.5 w-8 rounded-full" style={{ background: t.preview.accent }} />
+                  <div className="mx-2 h-1.5 w-12 rounded-full opacity-40" style={{ background: t.preview.accent }} />
+                </div>
+                <div className="absolute right-2.5 bottom-2.5 w-6 h-6 rounded-full" style={{ background: t.preview.accent }} />
+              </div>
+              <p className="text-sm font-medium text-black dark:text-white">{t.label}{on ? ' ✓' : ''}</p>
+              <p className="text-[11px] text-black/45 dark:text-white/45">{t.description}</p>
+            </button>
+          )
+        })}
       </div>
     </Panel>
   )

@@ -50,7 +50,7 @@ export default function ProjectionChart({ months, compareMonths }: Props) {
             >
               {/* Tooltip */}
               {isHovered && (
-                <div className="absolute bottom-full mb-2 z-10 left-1/2 -translate-x-1/2 bg-white dark:bg-[#1A1A1A] border border-black/10 dark:border-white/10 rounded-xl p-2.5 text-xs whitespace-nowrap shadow-xl">
+                <div className="absolute bottom-full mb-2 z-10 left-1/2 -translate-x-1/2 bg-white dark:bg-(--surface-2) border border-black/10 dark:border-white/10 rounded-xl p-2.5 text-xs whitespace-nowrap shadow-xl">
                   <p className="font-semibold text-black dark:text-white mb-1">{m.label}</p>
                   <p className="text-black/50 dark:text-white/50">Ingreso: <span className="text-black dark:text-white">{fmt(m.income)}</span></p>
                   <p className="text-black/50 dark:text-white/50">Recurrentes: <span style={{ color: coral }}>−{fmt(m.recurring_expenses)}</span></p>

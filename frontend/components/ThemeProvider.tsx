@@ -1,43 +1,49 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState } from 'react'
-
-type Theme = 'dark' | 'light'
+import { THEMES, DEFAULT_THEME, isThemeId, type ThemeId, type Mode } from '@/lib/themes'
 
 interface ThemeContextType {
-  theme: Theme
+  /** Light or dark base. Every theme but "light" is a dark theme, so existing `dark:` classes keep working. */
+  theme: Mode
+  themeId: ThemeId
+  setThemeId: (id: ThemeId) => void
+  /** Sidebar shortcut: light <-> the last dark theme used */
   toggleTheme: () => void
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
+const KEY = 'friday-theme'
+const LAST_DARK_KEY = 'friday-theme-dark'
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('dark')
+  const [themeId, setThemeIdState] = useState<ThemeId>(DEFAULT_THEME)
+  const [lastDark, setLastDark] = useState<ThemeId>('dark')
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    // Leer tema guardado o usar dark por defecto
-    const savedTheme = localStorage.getItem('friday-theme') as Theme | null
-    if (savedTheme) {
-      setTheme(savedTheme)
-    }
+    // Old installs stored just "dark" | "light": both are valid theme ids
+    const saved = localStorage.getItem(KEY)
+    if (isThemeId(saved)) setThemeIdState(saved)
+    const savedDark = localStorage.getItem(LAST_DARK_KEY)
+    if (isThemeId(savedDark) && THEMES[savedDark].mode === 'dark') setLastDark(savedDark)
     setMounted(true)
   }, [])
 
+  const mode = THEMES[themeId].mode
+
   useEffect(() => {
     if (!mounted) return
+    const root = document.documentElement
+    root.classList.remove('dark', 'light')
+    root.classList.add(mode)
+    root.dataset.theme = themeId
+    localStorage.setItem(KEY, themeId)
+    if (mode === 'dark') { localStorage.setItem(LAST_DARK_KEY, themeId); setLastDark(themeId) }
+  }, [themeId, mode, mounted])
 
-    // Aplicar clase al html
-    document.documentElement.classList.remove('dark', 'light')
-    document.documentElement.classList.add(theme)
-
-    // Guardar en localStorage
-    localStorage.setItem('friday-theme', theme)
-  }, [theme, mounted])
-
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark')
-  }
+  const toggleTheme = () => setThemeIdState(mode === 'light' ? lastDark : 'light')
 
   // Evitar flash en SSR
   if (!mounted) {
@@ -45,7 +51,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme: mode, themeId, setThemeId: setThemeIdState, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   )

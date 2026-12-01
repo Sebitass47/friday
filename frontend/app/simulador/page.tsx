@@ -66,29 +66,29 @@ export default function SimuladorPage() {
             <div className="col-span-2">
               <label className="block text-xs text-black/50 dark:text-white/50 mb-1">¿Qué quieres comprar?</label>
               <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} onFocus={reset}
-                className="w-full bg-white dark:bg-[#0A0A0A] border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-[#4F8EF7]" placeholder="Ej. Sony WH-1000XM6, PS5, sillón…" />
+                className="w-full bg-white dark:bg-(--surface-0) border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-[#4F8EF7]" placeholder="Ej. Sony WH-1000XM6, PS5, sillón…" />
             </div>
             <div>
               <label className="block text-xs text-black/50 dark:text-white/50 mb-1">Precio total</label>
               <input type="number" value={form.total_amount} onChange={e => setForm(f => ({ ...f, total_amount: Number(e.target.value) }))} onFocus={reset}
-                className="w-full bg-white dark:bg-[#0A0A0A] border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-[#4F8EF7]" />
+                className="w-full bg-white dark:bg-(--surface-0) border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-[#4F8EF7]" />
             </div>
             <div>
               <label className="block text-xs text-black/50 dark:text-white/50 mb-1">Pago mensual</label>
               <input type="number" value={form.monthly_amount} onChange={e => setForm(f => ({ ...f, monthly_amount: Number(e.target.value) }))} onFocus={reset}
-                className="w-full bg-white dark:bg-[#0A0A0A] border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-[#4F8EF7]" />
+                className="w-full bg-white dark:bg-(--surface-0) border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-[#4F8EF7]" />
             </div>
             <div>
               <label className="block text-xs text-black/50 dark:text-white/50 mb-1">Número de meses</label>
               <input type="number" min={1} max={48} value={form.total_installments} onChange={e => setForm(f => ({ ...f, total_installments: Number(e.target.value) }))} onFocus={reset}
-                className="w-full bg-white dark:bg-[#0A0A0A] border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-[#4F8EF7]" />
+                className="w-full bg-white dark:bg-(--surface-0) border border-black/10 dark:border-white/10 rounded-lg px-3 py-2 text-sm text-black dark:text-white outline-none focus:border-[#4F8EF7]" />
             </div>
             <div>
               <label className="block text-xs text-black/50 dark:text-white/50 mb-1">Inicio</label>
               <DateInput
                 value={form.start_date}
                 onChange={v => { setForm(f => ({ ...f, start_date: v })); reset() }}
-                inputClassName="bg-white dark:bg-[#0A0A0A] border-black/10 dark:border-white/10 rounded-lg py-2 text-sm text-black dark:text-white focus:border-[#4F8EF7]"
+                inputClassName="bg-white dark:bg-(--surface-0) border-black/10 dark:border-white/10 rounded-lg py-2 text-sm text-black dark:text-white focus:border-[#4F8EF7]"
               />
             </div>
           </div>

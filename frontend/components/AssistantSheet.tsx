@@ -101,7 +101,7 @@ export default function AssistantFab() {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={close}>
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
           <div
-            className="relative w-full sm:max-w-lg max-h-[88vh] sm:max-h-[75vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 shadow-2xl"
+            className="relative w-full sm:max-w-lg max-h-[88vh] sm:max-h-[75vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-(--surface-1) border border-black/10 dark:border-white/10 shadow-2xl"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 pt-4 pb-2">

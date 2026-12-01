@@ -425,7 +425,7 @@ export default function CierrePage() {
       {pay && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" onClick={() => setPay(null)}>
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
-          <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-5 bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 shadow-2xl space-y-4" onClick={e => e.stopPropagation()}>
+          <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-5 bg-white dark:bg-(--surface-1) border border-black/10 dark:border-white/10 shadow-2xl space-y-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-black dark:text-white">Pagar tarjeta · {pay.card.name}</h2>
               <button onClick={() => setPay(null)} className="p-1 rounded-lg text-black/40 dark:text-white/40 hover:text-black dark:hover:text-white"><X size={16} /></button>
@@ -456,7 +456,7 @@ export default function CierrePage() {
       {collect && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" onClick={() => setCollect(null)}>
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
-          <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-5 bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 shadow-2xl" onClick={e => e.stopPropagation()}>
+          <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-5 bg-white dark:bg-(--surface-1) border border-black/10 dark:border-white/10 shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-semibold text-black dark:text-white">Registrar cobro</h2>
               <button onClick={() => setCollect(null)} className="p-1 rounded-lg text-black/40 dark:text-white/40 hover:text-black dark:hover:text-white"><X size={16} /></button>

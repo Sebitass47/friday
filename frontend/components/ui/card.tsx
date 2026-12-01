@@ -12,7 +12,7 @@ function Card({
         "rounded-xl border transition-all duration-200",
         glass
           ? "bg-black/[0.03] dark:bg-white/[0.03] backdrop-blur-xl border-black/10 dark:border-white/10 shadow-lg"
-          : "bg-white dark:bg-[#141414] border-black/10 dark:border-[#2A2A2A]",
+          : "bg-white dark:bg-(--surface-1) border-black/10 dark:border-[#2A2A2A]",
         className
       )}
       {...props}

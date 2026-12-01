@@ -45,7 +45,7 @@ export function CustomSelect({ value, onChange, options, placeholder = 'Seleccio
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#1A1A1A] shadow-xl overflow-hidden">
+        <div className="absolute z-50 mt-1 w-full rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-(--surface-2) shadow-xl overflow-hidden">
           {options.map(opt => (
             <button
               key={opt.value}

@@ -160,7 +160,7 @@ export default function QuickTransactionFAB() {
           />
 
           {/* Bubble */}
-          <div className="fixed bottom-40 right-4 sm:bottom-40 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 max-w-md rounded-2xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-[#141414]/95 backdrop-blur-xl shadow-2xl">
+          <div className="fixed bottom-40 right-4 sm:bottom-40 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 max-w-md rounded-2xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-(--surface-1)/95 backdrop-blur-xl shadow-2xl">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-black/10 dark:border-[#2A2A2A] px-4 py-3">
               <h3 className="text-sm font-medium text-black dark:text-white">
@@ -181,7 +181,7 @@ export default function QuickTransactionFAB() {
                 <div className="grid gap-2">
                   <button
                     onClick={() => setMode('expense')}
-                    className="group flex items-start gap-3 rounded-lg border border-black/10 dark:border-[#2A2A2A] bg-black/[0.02] dark:bg-[#0A0A0A] p-3 text-left transition-all hover:border-[#FF4444]/50 hover:bg-[#FF4444]/5"
+                    className="group flex items-start gap-3 rounded-lg border border-black/10 dark:border-[#2A2A2A] bg-black/[0.02] dark:bg-(--surface-0) p-3 text-left transition-all hover:border-[#FF4444]/50 hover:bg-[#FF4444]/5"
                   >
                     <div className="mt-0.5 rounded-full bg-[#FF4444]/10 p-1.5">
                       <Receipt className="h-4 w-4 text-[#FF4444]" />
@@ -194,7 +194,7 @@ export default function QuickTransactionFAB() {
 
                   <button
                     onClick={() => setMode('income')}
-                    className="group flex items-start gap-3 rounded-lg border border-black/10 dark:border-[#2A2A2A] bg-black/[0.02] dark:bg-[#0A0A0A] p-3 text-left transition-all hover:border-[#A8FF3E]/50 hover:bg-[#A8FF3E]/5"
+                    className="group flex items-start gap-3 rounded-lg border border-black/10 dark:border-[#2A2A2A] bg-black/[0.02] dark:bg-(--surface-0) p-3 text-left transition-all hover:border-[#A8FF3E]/50 hover:bg-[#A8FF3E]/5"
                   >
                     <div className="mt-0.5 rounded-full bg-[#A8FF3E]/10 p-1.5">
                       <DollarSign className="h-4 w-4 text-[#A8FF3E]" />

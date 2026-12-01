@@ -140,8 +140,45 @@
 }
 
 .dark {
-  --color-background: #0A0A0A;
+  --color-background: var(--surface-0);
   --color-foreground: white;
+}
+
+/* ── Themes ─────────────────────────────────────────────────────────────────
+   Most of the app is written as white/black with an opacity (bg-white/10, dark:border-white/10),
+   and Tailwind compiles those to color-mix(var(--color-white)…). So a theme re-tints almost
+   everything just by redefining --color-white, plus the surfaces below.
+   Dark themes also carry the .dark class (set by ThemeProvider) so every dark: variant applies. */
+:root {
+  --surface-0: #FFFFFF; --surface-1: #FFFFFF; --surface-2: #F4F4F5; --surface-side: #FFFFFF;
+  --glow-1: rgba(107, 70, 229, 0.24); --glow-2: rgba(255, 107, 157, 0.2); --glow-3: rgba(59, 130, 246, 0.18);
+}
+.dark {
+  --surface-0: #0A0A0A; --surface-1: #141414; --surface-2: #1A1A1A; --surface-side: #0D0D0D;
+  --glow-1: rgba(107, 70, 229, 0.32); --glow-2: rgba(255, 107, 157, 0.24); --glow-3: rgba(59, 130, 246, 0.2);
+}
+
+/* Cyberpunk: neon cyan + magenta on deep violet */
+[data-theme="cyberpunk"] {
+  --color-white: #E6FDFF;
+  --surface-0: #0B0720; --surface-1: #150C38; --surface-2: #1B1048; --surface-side: #0E0829;
+  --glow-1: rgba(255, 43, 214, 0.32); --glow-2: rgba(0, 240, 255, 0.24); --glow-3: rgba(124, 58, 237, 0.30);
+  --background: #0B0720; --card: #150C38; --popover: #150C38; --secondary: #1B1048; --muted: #1B1048;
+  --muted-foreground: rgba(160, 240, 255, 0.66);
+  --primary: #00F0FF; --primary-foreground: #06041A; --ring: #00F0FF; --accent: #1B1048;
+  --border: rgba(0, 240, 255, 0.22); --input: rgba(0, 240, 255, 0.26);
+  --sidebar: #0E0829; --sidebar-border: rgba(0, 240, 255, 0.18);
+}
+/* Midnight: deep blue */
+[data-theme="midnight"] {
+  --color-white: #EAF0FF;
+  --surface-0: #060B1A; --surface-1: #0C1530; --surface-2: #12204A; --surface-side: #080F22;
+  --glow-1: rgba(59, 130, 246, 0.28); --glow-2: rgba(99, 102, 241, 0.22); --glow-3: rgba(14, 165, 233, 0.18);
+  --background: #060B1A; --card: #0C1530; --popover: #0C1530; --secondary: #12204A; --muted: #12204A;
+  --muted-foreground: rgba(200, 215, 255, 0.62);
+  --primary: #7AA2FF; --primary-foreground: #060B1A; --ring: #7AA2FF; --accent: #12204A;
+  --border: rgba(140, 170, 255, 0.18); --input: rgba(140, 170, 255, 0.2);
+  --sidebar: #080F22; --sidebar-border: rgba(140, 170, 255, 0.14);
 }
 
 @layer components {
@@ -173,4 +210,16 @@
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }
+}
+
+/* Theme-specific glass: neon edge for cyberpunk, cool tint for midnight (after the base .glass rules) */
+[data-theme="cyberpunk"] .glass {
+  background: linear-gradient(135deg, rgba(40, 18, 96, 0.62) 0%, rgba(20, 10, 56, 0.50) 100%);
+  border-color: rgba(0, 240, 255, 0.30);
+  box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.06), 0 0 26px rgba(0, 240, 255, 0.10), inset 0 1px 0 rgba(0, 240, 255, 0.18);
+}
+[data-theme="midnight"] .glass {
+  background: linear-gradient(135deg, rgba(120, 160, 255, 0.10) 0%, rgba(120, 160, 255, 0.04) 100%);
+  border-color: rgba(140, 170, 255, 0.18);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 20, 0.7), inset 0 1px 0 rgba(160, 190, 255, 0.18);
 }

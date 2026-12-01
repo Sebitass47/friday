@@ -178,7 +178,7 @@ function EventPanel({ event, creating, initialDate, onClose, onSave, meId, onSha
   }
 
   return (
-    <div className="flex flex-col bg-white dark:bg-[#141414] rounded-t-2xl sm:rounded-2xl border border-black/[0.06] dark:border-white/[0.08] w-full sm:w-[420px] max-h-[88dvh] overflow-hidden shadow-2xl" style={{ fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif" }}>
+    <div className="flex flex-col bg-white dark:bg-(--surface-1) rounded-t-2xl sm:rounded-2xl border border-black/[0.06] dark:border-white/[0.08] w-full sm:w-[420px] max-h-[88dvh] overflow-hidden shadow-2xl" style={{ fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif" }}>
       <div className="flex items-center justify-between px-4 py-3 border-b border-black/[0.06] dark:border-white/[0.08]">
         <span className="text-[14px] font-bold text-black/80 dark:text-white/80">{creating ? 'Nuevo evento' : 'Editar evento'}</span>
         <div className="flex gap-1">

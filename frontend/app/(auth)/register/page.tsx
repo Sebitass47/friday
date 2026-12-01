@@ -45,7 +45,7 @@ export default function RegisterPage() {
   const inputCls = 'w-full bg-black/[0.04] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm text-black dark:text-white placeholder-black/30 dark:placeholder-white/30 outline-none focus:border-[#6B46E5] dark:focus:border-[#AF9BFF] transition-colors'
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-white dark:bg-[#0D0D0D]">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-white dark:bg-(--surface-side)">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">

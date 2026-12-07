@@ -17,7 +17,7 @@ FRIDAY es una app personal de Sebastian. Empezó como tracker de finanzas person
 
 | Capa | Tecnología |
 |---|---|
-| Frontend | Next.js 14 App Router · TypeScript estricto · Tailwind CSS · PWA |
+| Frontend | Next.js 16 App Router · TypeScript estricto · Tailwind CSS · PWA |
 | Backend | FastAPI · SQLAlchemy 2.x · Alembic · PostgreSQL |
 | Cola | Celery + Celery Beat · Redis |
 | Push | pywebpush (VAPID) — sin servicios externos |
@@ -473,6 +473,14 @@ frontend/
 4. Endpoint en `backend/app/api/v1/endpoints/<nombre>.py`
 5. Registrar en `backend/app/api/v1/router.py`
 6. Migración: `docker compose exec backend alembic revision --autogenerate -m "descripcion"` → `alembic upgrade head`
+
+---
+
+## README público y landing
+
+El repo es **público**. `README.md` (inglés) y `README.es.md` van en paralelo (cambia los dos); la guía de desarrollo/despliegue está en `docs/DEVELOPMENT.md` y las capturas (cuenta demo con datos inventados, nunca datos reales) en `docs/screenshots/`.
+
+**Pendiente:** landing pública en `/` para quien no tiene sesión (para reclutadores). Solo el mockup está hecho (artifact "FRIDAY — Landing pública", https://claude.ai/artifact/TSfJezfKAAMecg5T32GVe3), con selector ES/EN **solo en la landing**; la app sigue en español.
 
 ---
 

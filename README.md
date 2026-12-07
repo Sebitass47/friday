@@ -1,248 +1,95 @@
-# FRIDAY
+<div align="center">
 
-Proyección financiera personal con glassmorphism.
+# 🪐 FRIDAY
 
-## Stack
+**My money, my to-dos and my day, in one app.**
 
-**Backend:** FastAPI · PostgreSQL · SQLAlchemy 2.x · Alembic · Celery + Redis · pywebpush
-**Frontend:** Next.js 14 · TypeScript · Tailwind CSS · PWA (Service Worker)
-**Infra:** Docker Compose · Nginx · Let's Encrypt (producción)
+[**Live app**](https://sebitass47.com) · [LinkedIn](https://www.linkedin.com/in/smdlr/) · [Español](README.es.md)
 
----
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-20232A?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?logo=docker&logoColor=white)
 
-## Desarrollo local
+<img src="docs/screenshots/home.jpg" alt="FRIDAY home screen" width="900">
 
-### Primera vez
+</div>
 
-```bash
-git clone <repo-url>
-cd FRIDAY
-docker compose up -d
-docker compose exec backend alembic upgrade head
+> A personal PWA that I designed, built and run end to end, and use daily. The interface is in Spanish.
+
+## What it does
+
+| Module | Highlights |
+|---|---|
+| **Finances** | Pay-cycle budgeting, credit cards, interest-free installments, savings goals, 12-month projection and purchase simulator |
+| **Shared expenses** | Split charges, track who owes you, reconcile each card statement against the bank |
+| **AI assistant** | Natural language into expenses, repayments, reminders, events and lists, with undo |
+| **Reminders & events** | Custom month calendar, multi-day events, subtasks, push alerts |
+| **Notes, lists, habits** | Sharing between users, scheduled habit days, streaks |
+| **Statistics** | Habit history, completion rates, spending against past cycles |
+| **Focus space** | Pomodoro, animated Canvas and Three.js backgrounds, ambient sound mixer |
+| **PWA** | Installable, web push, 10 themes synced to the account |
+
+## Screenshots
+
+<sub>Taken from a demo account with made-up data.</sub>
+
+| Finances | Card statements |
+|---|---|
+| <img src="docs/screenshots/finanzas.jpg" alt="Finances"> | <img src="docs/screenshots/cierre.jpg" alt="Card statements"> |
+| **Events** | **Statistics** |
+| <img src="docs/screenshots/eventos.jpg" alt="Events"> | <img src="docs/screenshots/habitos.jpg" alt="Statistics"> |
+
+<div align="center">
+<img src="docs/screenshots/m-home.jpg" alt="Home on a phone" width="240">
+<img src="docs/screenshots/m-eventos.jpg" alt="Calendar on a phone" width="240">
+<img src="docs/screenshots/m-listas.jpg" alt="Lists on a phone" width="240">
+</div>
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U["Browser / PWA"] -->|HTTPS| N[nginx]
+  N --> F[Next.js]
+  N --> A[FastAPI]
+  A --> DB[(PostgreSQL)]
+  A -->|enqueue| R[(Redis)]
+  B[Celery Beat] --> R
+  R --> W[Celery worker]
+  W --> DB
+  W -->|Web Push| U
+  A -->|assistant| C[Claude API]
 ```
 
-- Frontend: http://localhost:3000
-- Backend (docs): http://localhost:8000/docs
+## Engineering decisions
 
-### Comandos del día a día
+- **The AI proposes, the backend decides.** The model only returns proposed actions; the server validates them again before saving, and split math is done by code. Per-minute rate limit and monthly spend cap per user.
+- **Pay cycles, not calendar months.** Projections follow payday and each card's closing date.
+- **Notifications without noise.** Changes to shared items are batched for 60 seconds and sent from a Celery queue, so a slow push never blocks a request.
+- **Themes are just CSS.** Ten themes by redefining variables, without rewriting components.
+- **Push to deploy.** GitHub Actions rebuilds the containers on the VPS and runs Alembic migrations on every push to `main`.
 
-```bash
-# Levantar
-docker compose up -d
-
-# Ver logs en tiempo real
-docker compose logs -f backend
-docker compose logs -f frontend
-docker compose logs -f celery-worker
-
-# Apagar
-docker compose down
-
-# Rebuild después de cambiar dependencias (requirements.txt o package.json)
-docker compose build backend
-docker compose build frontend
-docker compose up -d
-
-# Rebuild completo (todo desde cero)
-docker compose build --no-cache
-docker compose up -d
-```
-
-### Migraciones
+## Run it locally
 
 ```bash
-# Aplicar todas las migraciones pendientes
-docker compose exec backend alembic upgrade head
-
-# Crear una nueva migración (autogenerar desde los modelos)
-docker compose exec backend alembic revision --autogenerate -m "descripcion_corta"
-
-# Ver en qué migración está la DB ahora
-docker compose exec backend alembic current
-
-# Rollback una migración
-docker compose exec backend alembic downgrade -1
-
-# Rollback a una versión específica (usar el ID de la migración)
-docker compose exec backend alembic downgrade 0010
-```
-
----
-
-## Producción (EC2 + dominio propio)
-
-### 0. Requisitos previos en el servidor
-
-```bash
-# Instalar Docker + Docker Compose en Ubuntu/Debian
-sudo apt update && sudo apt install -y docker.io docker-compose-plugin
-sudo usermod -aG docker $USER
-# Cierra sesión y vuelve a entrar para que aplique el grupo
-```
-
-### 1. Generar llaves VAPID (notificaciones push)
-
-Las llaves VAPID se generan **una sola vez** y se guardan como variables de entorno. Puedes generarlas en cualquier máquina que tenga Python:
-
-```bash
-pip install py-vapid
-python3 -c "
-from py_vapid import Vapid
-v = Vapid()
-v.generate_keys()
-print('VAPID_PRIVATE_KEY:', v.private_pem().decode())
-print('VAPID_PUBLIC_KEY:', v.public_key.public_bytes(
-    __import__('cryptography.hazmat.primitives.serialization', fromlist=['Encoding', 'PublicFormat']).Encoding.X962,
-    __import__('cryptography.hazmat.primitives.serialization', fromlist=['Encoding', 'PublicFormat']).PublicFormat.UncompressedPoint
-).hex())
-"
-```
-
-O con Node.js (más simple):
-
-```bash
-npx web-push generate-vapid-keys
-```
-
-Guarda los valores que te devuelva — los usarás en el `.env` del servidor.
-
-### 2. Crear el archivo .env en el servidor
-
-```bash
-# En el servidor, dentro del directorio del proyecto
+git clone https://github.com/Sebitass47/friday.git
+cd friday
 cat > .env <<'EOF'
-DB_PASSWORD=cambia_esto_por_una_contraseña_segura
-VAPID_PRIVATE_KEY=<pega aquí la private key generada arriba>
-VAPID_PUBLIC_KEY=<pega aquí la public key generada arriba>
-VAPID_CONTACT_EMAIL=tu@email.com
-NEXT_PUBLIC_API_BASE_URL=https://tudominio.com/api/v1
+DB_PASSWORD=localdev
+DATABASE_URL=postgresql://postgres:localdev@postgres:5432/friday
+SECRET_KEY=change-me
+REGISTRATION_SECRET=my-invite-code
 EOF
+docker compose up -d --build
+docker compose exec backend alembic upgrade head
 ```
 
-### 3. Configurar el dominio en nginx
+Open http://localhost:3000 and sign up with your invite code. API docs at http://localhost:8000/docs. Optional keys (assistant, push) and production setup are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (Spanish).
 
-Reemplaza el placeholder `TUDOMINIO.COM` en el archivo de configuración de nginx:
+## Author
 
-```bash
-sed -i 's/TUDOMINIO.COM/tudominio.com/g' nginx/nginx.conf nginx/nginx-init.conf
-```
-
-### 4. Obtener el certificado SSL (primera vez)
-
-El certificado se obtiene con certbot antes de levantar nginx con HTTPS. Sigue estos pasos en orden:
-
-```bash
-# Paso 1: crea el directorio que certbot necesita para el challenge
-mkdir -p certbot/www certbot/conf
-
-# Paso 2: levanta solo nginx con la config temporal HTTP (sin HTTPS)
-# Reemplaza temporalmente nginx.conf con la versión init
-cp nginx/nginx.conf nginx/nginx.conf.bak
-cp nginx/nginx-init.conf nginx/nginx.conf
-
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d nginx
-
-# Paso 3: solicita el certificado
-docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm certbot certonly \
-  --webroot \
-  --webroot-path=/var/www/certbot \
-  --email tu@email.com \
-  --agree-tos \
-  --no-eff-email \
-  -d tudominio.com \
-  -d www.tudominio.com
-
-# Paso 4: restaura la config HTTPS completa
-cp nginx/nginx.conf.bak nginx/nginx.conf
-
-# Paso 5: reinicia nginx con la config definitiva
-docker compose -f docker-compose.yml -f docker-compose.prod.yml restart nginx
-```
-
-### 5. Levantar todos los servicios en producción
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-docker compose -f docker-compose.yml -f docker-compose.prod.yml exec backend alembic upgrade head
-```
-
-### 6. Renovación automática del certificado
-
-El servicio `certbot` ya está configurado en `docker-compose.prod.yml` para intentar renovar cada 12 horas. Let's Encrypt solo renueva cuando quedan menos de 30 días, así que es completamente automático.
-
-Si quieres forzar una renovación manual:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm certbot renew
-docker compose -f docker-compose.yml -f docker-compose.prod.yml restart nginx
-```
-
-### Comandos de producción recurrentes
-
-```bash
-# Alias útil para no escribir tanto (puedes añadirlo a ~/.bashrc)
-alias dcp='docker compose -f docker-compose.yml -f docker-compose.prod.yml'
-
-# Levantar
-dcp up -d
-
-# Ver estado
-dcp ps
-
-# Logs
-dcp logs -f backend
-dcp logs -f nginx
-
-# Rebuild y redeploy después de un git pull
-git pull
-dcp build backend frontend
-dcp up -d --no-deps backend frontend
-
-# Apagar todo
-dcp down
-```
-
----
-
-## Estructura del proyecto
-
-```
-FRIDAY/
-├── backend/
-│   ├── app/
-│   │   ├── api/v1/endpoints/    # Endpoints REST
-│   │   ├── models/              # Modelos SQLAlchemy
-│   │   ├── schemas/             # Schemas Pydantic
-│   │   ├── services/            # Lógica de negocio
-│   │   ├── celery_app.py        # Celery + Beat schedule
-│   │   ├── tasks.py             # Tareas programadas
-│   │   └── core/                # Config, auth, database
-│   └── alembic/versions/        # Migraciones (0001–0013)
-├── frontend/
-│   ├── app/                     # Next.js App Router
-│   ├── components/
-│   │   ├── layout/              # Sidebar, AppLayout
-│   │   ├── ui/                  # Componentes base
-│   │   └── charts/              # ProjectionChart, SpendingTimelineChart
-│   ├── lib/                     # API client, types, push helpers
-│   └── public/                  # Icons, manifest, sw.js
-├── nginx/
-│   ├── nginx.conf               # Config HTTPS (producción)
-│   └── nginx-init.conf          # Config HTTP temporal (solo para obtener el cert)
-├── docker-compose.yml           # Local: backend:8000, frontend:3000
-└── docker-compose.prod.yml      # Producción: agrega nginx + certbot
-```
-
----
-
-## Variables de entorno
-
-| Variable | Dónde | Descripción |
-|---|---|---|
-| `DB_PASSWORD` | backend | Contraseña de PostgreSQL |
-| `VAPID_PRIVATE_KEY` | backend / celery-worker | Llave privada para push notifications |
-| `VAPID_PUBLIC_KEY` | backend | Llave pública para push notifications |
-| `VAPID_CONTACT_EMAIL` | backend / celery-worker | Email de contacto VAPID |
-| `NEXT_PUBLIC_API_BASE_URL` | frontend | URL del backend (ej: `https://tudominio.com/api/v1`) |
-
-En local no necesitas crear `.env` — los valores por defecto del `docker-compose.yml` son suficientes.
+Built by Sebastian · [LinkedIn](https://www.linkedin.com/in/smdlr/)

@@ -42,6 +42,10 @@
 | <img src="docs/screenshots/finanzas.jpg" alt="Finances"> | <img src="docs/screenshots/cierre.jpg" alt="Card statements"> |
 | **Events** | **Statistics** |
 | <img src="docs/screenshots/eventos.jpg" alt="Events"> | <img src="docs/screenshots/habitos.jpg" alt="Statistics"> |
+| **Reminders** | **Lists** |
+| <img src="docs/screenshots/recordatorios.jpg" alt="Reminders"> | <img src="docs/screenshots/listas.jpg" alt="Lists"> |
+| **Focus** | |
+| <img src="docs/screenshots/focus.jpg" alt="Focus"> | |
 
 <div align="center">
 <img src="docs/screenshots/m-home.jpg" alt="Home on a phone" width="240">

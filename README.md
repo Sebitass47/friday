@@ -92,4 +92,4 @@ Open http://localhost:3000 and sign up with your invite code. API docs at http:/
 
 ## Author
 
-Built by Sebastian · [LinkedIn](https://www.linkedin.com/in/smdlr/)
+Built by Sebastián Martínez de la Rosa · [LinkedIn](https://www.linkedin.com/in/smdlr/) · [smdlr47@hotmail.com](mailto:smdlr47@hotmail.com)

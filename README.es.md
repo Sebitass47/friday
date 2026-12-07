@@ -92,4 +92,4 @@ Abre http://localhost:3000 y regístrate con tu código de invitación. La docum
 
 ## Autor
 
-Hecho por Sebastian · [LinkedIn](https://www.linkedin.com/in/smdlr/)
+Hecho por Sebastián Martínez de la Rosa · [LinkedIn](https://www.linkedin.com/in/smdlr/) · [smdlr47@hotmail.com](mailto:smdlr47@hotmail.com)

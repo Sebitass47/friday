@@ -17,6 +17,7 @@ import {
 import HabitsWeekTable from '@/components/HabitsWeekTable'
 import CycleSummaryCard from '@/components/CycleSummaryCard'
 import DigestControls from '@/components/DigestControls'
+import Landing from '@/components/landing/Landing'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -165,7 +166,7 @@ function ProgressStrip({ stats, isDark, onOpen }: { stats: Stats; isDark: boolea
   )
 }
 
-export default function HomePage() {
+function HomePage() {
   const isDark = useIsDark()
   const router = useRouter()
 
@@ -586,5 +587,30 @@ export default function HomePage() {
       </div>
 
     </AppLayout>
+  )
+}
+
+// ─── Entry ────────────────────────────────────────────────────────────────────
+
+// "/" is the public landing without a session and the Inicio dashboard with one.
+// HomePage only mounts with a token, so visitors never hit the API.
+export default function RootPage() {
+  const router = useRouter()
+  const [view, setView] = useState<'loading' | 'landing' | 'home'>('loading')
+
+  useEffect(() => {
+    if (localStorage.getItem('token')) { setView('home'); return }
+    // The installed app and notification links go straight to the login, as before
+    const installed = window.matchMedia('(display-mode: standalone)').matches
+    if (installed || window.location.search) router.replace('/login')
+    else setView('landing')
+  }, [router])
+
+  if (view === 'home') return <HomePage />
+  if (view === 'landing') return <Landing />
+  return (
+    <div className="flex h-screen w-full items-center justify-center bg-(--page)">
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-black/20 dark:border-white/20 border-t-black dark:border-t-white" />
+    </div>
   )
 }

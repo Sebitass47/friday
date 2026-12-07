@@ -7,7 +7,9 @@ import SWRegister from "@/components/SWRegister";
 
 export const metadata: Metadata = {
   title: "FRIDAY",
-  description: "Personal financial projection app",
+  metadataBase: new URL("https://sebitass47.com"),
+  description: "Mi dinero, mis pendientes y mi día, en una sola app. Proyecto de Sebastián Martínez de la Rosa.",
+  openGraph: { title: "FRIDAY", description: "My money, my to-dos and my day, in one app.", images: ["/landing/home.jpg"] },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

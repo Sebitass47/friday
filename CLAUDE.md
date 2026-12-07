@@ -30,7 +30,7 @@ FRIDAY es una app personal de Sebastian. Empezó como tracker de finanzas person
 
 ### Inicio (`/`)
 
-Dashboard personal central. Reemplaza el redirect que había a `/dashboard`.
+Dashboard personal central (solo con sesión; sin sesión `/` es la landing pública, ver *README público y landing*). Reemplaza el redirect que había a `/dashboard`.
 
 **Cards:**
 - **Finanzas del mes** — usa el mismo `CycleSummaryCard` que `/dashboard` (línea de saldo + desglose plegable) y muestra chips de "Pagos próximos" de tarjeta (≤7 días) entre la gráfica y el botón de desglose
@@ -480,7 +480,7 @@ frontend/
 
 El repo es **público**. `README.md` (inglés) y `README.es.md` van en paralelo (cambia los dos); la guía de desarrollo/despliegue está en `docs/DEVELOPMENT.md` y las capturas (cuenta demo con datos inventados, nunca datos reales) en `docs/screenshots/`.
 
-**Pendiente:** landing pública en `/` para quien no tiene sesión (para reclutadores). Solo el mockup está hecho (artifact "FRIDAY — Landing pública", https://claude.ai/artifact/TSfJezfKAAMecg5T32GVe3), con selector ES/EN **solo en la landing**; la app sigue en español.
+**Landing pública** (`components/landing/Landing.tsx` + textos en `content.ts`, imágenes en `public/landing/`): `/` la muestra a quien no tiene sesión (para reclutadores); con sesión sale el Inicio (`RootPage` en `app/page.tsx`). La app instalada (standalone) o una URL con parámetros sin sesión van a `/login`. Selector ES/EN **solo en la landing** (abre según el idioma del navegador); la app sigue en español. Sus colores son propios y fijos a propósito (no usa los temas de la app). La demo del asistente es guionizada, no llama a la API. Sebastian no quiso botón "Probar la demo" (la demo ya está al lado) ni la captura de Eventos en la galería de escritorio (en celular sí va). Pendiente: sección "Sobre mí" con datos de su CV.
 
 ---
 

@@ -3,6 +3,7 @@ import type {
   SavingsGoal, MonthlyIncome, ProjectionResponse, SimulationResponse,
   Expense, CreditPayment, Income, Task, Subtask, Note, UserList, SharedUser,
   CategoriesResponse, CustomCategory, Person, PendingDebt, PersonPayment, Closing, UserSettings,
+  Connection,
 } from './types'
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1'
@@ -543,3 +544,13 @@ export async function assistantUndo(undo: Record<string, unknown>): Promise<{ te
 export async function assistantUsage(): Promise<{ spent_usd: number; limit_usd: number; calls: number; available: boolean }> {
   return req('/assistant/usage')
 }
+
+// Apps connected to the MCP connector (Claude widgets)
+export async function getConnections(): Promise<Connection[]> {
+  return req('/connections/')
+}
+
+export async function revokeConnection(id: string): Promise<void> {
+  await req(`/connections/${id}`, { method: 'DELETE' })
+}
+

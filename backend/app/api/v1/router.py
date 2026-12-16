@@ -22,6 +22,8 @@ from .endpoints.people import router as people_router
 from .endpoints.assistant import router as assistant_router
 from .endpoints.settings import router as settings_router
 
+from .endpoints.connections import router as connections_router
+
 router = APIRouter()
 router.include_router(auth_router)
 router.include_router(accounts_router)
@@ -45,3 +47,4 @@ router.include_router(digest_router)
 router.include_router(people_router)
 router.include_router(assistant_router)
 router.include_router(settings_router)
+router.include_router(connections_router)

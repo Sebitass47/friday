@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import AppLayout from '@/components/layout/AppLayout'
-import { getSettings, updateSettings, getMonthlyIncome, setMonthlyIncome, getCategories, deleteCategory, getPeople, deletePerson } from '@/lib/api'
-import type { MonthlyIncome, CustomCategory, Person } from '@/lib/types'
+import { getSettings, updateSettings, getMonthlyIncome, setMonthlyIncome, getCategories, deleteCategory, getPeople, deletePerson, getConnections, revokeConnection } from '@/lib/api'
+import type { MonthlyIncome, CustomCategory, Person, Connection } from '@/lib/types'
 import { publishSettings, type HiddenList } from '@/lib/useHiddenOptions'
 import { usePush } from '@/lib/usePush'
 import { TOUR_EVENT } from '@/components/Tour'
@@ -109,6 +109,7 @@ export default function AjustesPage() {
   const [expenseDefaults, setExpenseDefaults] = useState<string[]>([])
   const [customCats, setCustomCats] = useState<CustomCategory[]>([])
   const [people, setPeople] = useState<Person[]>([])
+  const [connections, setConnections] = useState<Connection[]>([])
   const [confirmId, setConfirmId] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(true)
   const [saving, setSaving] = useState<boolean>(false)
@@ -118,6 +119,7 @@ export default function AjustesPage() {
     Promise.all([
       getSettings().then(s => { setCarry(s.carry_debt_forward); setHidden(s.hidden_options ?? {}) }).catch(() => {}),
       getPeople().then(setPeople).catch(() => {}),
+      getConnections().then(setConnections).catch(() => {}),
       getCategories().then(c => { setExpenseDefaults(c.default); setCustomCats(c.custom) }).catch(() => {}),
       getMonthlyIncome().then(i => { setIncome(i); setAmount(String(i.amount)); setDay(String(i.cycle_start_day)) }).catch(() => {}),
     ]).finally(() => setLoading(false))
@@ -147,6 +149,10 @@ export default function AjustesPage() {
     setConfirmId(''); setMsg('')
     try { await deletePerson(p.id); setPeople(prev => prev.filter(x => x.id !== p.id)) }
     catch (e: unknown) { setMsg(e instanceof Error ? e.message : 'No se pudo eliminar') }
+  }
+
+  async function disconnect(c: Connection) {
+    try { await revokeConnection(c.id); setConnections(prev => prev.filter(x => x.id !== c.id)) } catch { setMsg('No se pudo desconectar') }
   }
 
   async function removeCustom(c: CustomCategory) {
@@ -257,6 +263,25 @@ export default function AjustesPage() {
             ))}
           </div>
         </Panel>
+
+        {connections.length > 0 && (
+          <Panel title="Apps conectadas">
+            <p className="text-xs text-black/50 dark:text-white/50">Tienen acceso a tus recordatorios, hábitos, notas, resumen de finanzas y al asistente.</p>
+            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+              {connections.map(c => (
+                <div key={c.id} className="flex items-center justify-between gap-3 py-2">
+                  <div className="min-w-0">
+                    <p className="text-sm text-black dark:text-white truncate">{c.name}</p>
+                    <p className="text-[11px] text-black/40 dark:text-white/40">Desde el {new Date(c.created_at).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' })}</p>
+                  </div>
+                  <button type="button" onClick={() => disconnect(c)} className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-black/10 dark:border-white/10 text-black/60 dark:text-white/60 hover:border-red-500/50 hover:text-red-500 transition-colors">
+                    Desconectar
+                  </button>
+                </div>
+              ))}
+            </div>
+          </Panel>
+        )}
 
         <Panel title="Ayuda">
           <div className="flex items-center justify-between gap-4">

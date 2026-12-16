@@ -106,6 +106,15 @@ Lenguaje natural → acciones: **cobros** (`add_payment`: "Ana me pagó el uber 
 - **Preguntas de finanzas (solo lectura):** el contexto lleva `finanzas` (`_finance_context`): ciclo (ingreso, compromisos, gastado, disponible de `projection_service`), `te_deben` por persona y por tarjeta el estado de cuenta (`closing_service.get_closing` por defecto: total, tuyo, de otros, ya pagado, falta por pagar). El modelo responde con texto, sin herramientas, **solo con esas cifras** (no suma ni inventa; movimientos sueltos o detalle por tienda se rechazan a propósito: Sebastian no los quiere). Cada pregunta cuesta ~$0.001 USD (≈6.4k tokens de entrada). Si falla un bloque del contexto se omite y se loguea.
 - Pendiente: fotos (capturas de estado de cuenta; Haiku acepta imágenes, ~$0.001-0.002 extra por mensaje; con un resumen para confirmar antes de guardar), entrada por WhatsApp (Sebastian: primero la app).
 
+### Conector MCP (widgets de la app de Claude)
+
+Servidor MCP propio en `https://sebitass47.com/mcp` (Streamable HTTP sin estado, JSON-RPC a mano, sin SDK) para que la app de Claude y sus widgets de Android lean y escriban en FRIDAY. Se agrega en Claude como conector personalizado.
+
+- **Herramientas** (`services/mcp_tools.py`): `list_today_reminders`, `complete_reminder`, `add_reminder`, `finance_summary`, `list_today_habits`, `set_habit`, `list_recent_notes`, `add_note`, `ask_friday` (texto → asistente, guarda sin confirmar).
+- **OAuth** (`api/mcp.py`, `services/oauth_service.py`): registro dinámico, código + PKCE S256, pantalla HTML propia con correo y contraseña, límite de intentos con Redis (falla cerrado). `redirect_uri` solo de Claude (lista fija). Llaves opacas (no JWT, **no sirven en `/api/v1`**), guardadas como hash: acceso 1 h, refresh 90 días con rotación. `PUBLIC_BASE_URL` opcional (default producción).
+- **Revocar:** Ajustes → "Apps conectadas" (`GET /api/v1/connections/`, `DELETE /api/v1/connections/{id}`).
+- nginx enruta `/mcp`, `/oauth/*` y `/.well-known/oauth-*` al backend. Tablas `oauth_clients` y `oauth_grants` (migración 0035).
+
 ### Recordatorios (`/recordatorios`)
 
 Lista de recordatorios/tareas personales. Diseño minimalista dark con panel lateral derecho para crear/editar.
@@ -308,6 +317,8 @@ tasks.py             CRUD /tasks/ + POST /{id}/complete + subtasks CRUD
 notes.py             CRUD /notes/ + POST /{id}/toggle-pin
 lists.py             GET/POST /lists/, PUT/DELETE /lists/{id}, POST /lists/{id}/items, PUT/DELETE /lists/{id}/items/{item_id}, POST /lists/{id}/clear-completed
 stats.py             GET /stats/ (hábitos, recordatorios, listas y finanzas en una sola respuesta)
+connections.py       GET /connections/, DELETE /connections/{id}
+mcp.py (raíz)        POST /mcp, /oauth/{register,authorize,token}, /.well-known/oauth-*
 settings.py          GET/PUT /settings/ (carry_debt_forward, theme, tour_version, hidden_options)
 people.py            CRUD /people/, GET /people/{id}/pending, GET|POST /people/{id}/payments, DELETE /people/payments/{id}, GET /closing/?month=&year=, PUT /closing/check
 digest.py            GET/PUT /digest/settings, POST /digest/test?kind=&send=
@@ -351,7 +362,7 @@ Todos requieren `Authorization: Bearer <token>` excepto `/auth/register` y `/aut
 | `digest_settings` | un registro por usuario: `enabled`, `sunday_on/hour`, `friday_on/hour`, `last_sent_key` |
 | `habit_logs` | FK a habits, date (Date); constraint unique (habit_id, date) — un log por hábito por día |
 
-Migraciones numeradas `0001`–`0034` en `backend/alembic/versions/`.
+Migraciones numeradas `0001`–`0035` en `backend/alembic/versions/`.
 
 **Zona horaria:** los contenedores corren en UTC. Nunca uses `date.today()` en el backend; usa `today_local()` de `app/core/clock.py` (America/Mexico_City). Si no, después de las 18:00 hora MX el backend ya cree que es el día siguiente (y puede saltar de ciclo).
 

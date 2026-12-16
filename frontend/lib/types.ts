@@ -447,3 +447,10 @@ export interface Closing {
   to_collect: number
   people: ClosingPerson[]
 }
+
+export interface Connection {
+  id: string
+  name: string
+  created_at: string
+  last_used_at: string | null
+}

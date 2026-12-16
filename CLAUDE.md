@@ -110,7 +110,7 @@ Lenguaje natural → acciones: **cobros** (`add_payment`: "Ana me pagó el uber 
 
 Servidor MCP propio en `https://sebitass47.com/mcp` (Streamable HTTP sin estado, JSON-RPC a mano, sin SDK) para que la app de Claude y sus widgets de Android lean y escriban en FRIDAY. Se agrega en Claude como conector personalizado.
 
-- **Herramientas** (`services/mcp_tools.py`): `list_today_reminders`, `complete_reminder`, `add_reminder`, `finance_summary`, `list_today_habits`, `set_habit`, `list_recent_notes`, `add_note`, `ask_friday` (texto → asistente, guarda sin confirmar).
+- **Herramientas** (`services/mcp_tools.py`): `list_today_reminders`, `complete_reminder`, `add_reminder`, `finance_summary`, `list_today_habits`, `set_habit`, `list_recent_notes`, `add_note`, `list_upcoming_events`, `add_event`, `ask_friday` (texto → asistente, guarda sin confirmar).
 - **OAuth** (`api/mcp.py`, `services/oauth_service.py`): registro dinámico, código + PKCE S256, pantalla HTML propia con correo y contraseña, límite de intentos con Redis (falla cerrado). `redirect_uri` solo de Claude (lista fija). Llaves opacas (no JWT, **no sirven en `/api/v1`**), guardadas como hash: acceso 1 h, refresh 90 días con rotación. `PUBLIC_BASE_URL` opcional (default producción).
 - **Revocar:** Ajustes → "Apps conectadas" (`GET /api/v1/connections/`, `DELETE /api/v1/connections/{id}`).
 - nginx enruta `/mcp`, `/oauth/*` y `/.well-known/oauth-*` al backend. Tablas `oauth_clients` y `oauth_grants` (migración 0035).

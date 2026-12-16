@@ -1,5 +1,5 @@
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any, Callable
 from uuid import UUID
 
@@ -64,6 +64,32 @@ TOOLS: list[dict] = [
                 "date": {"type": "string", "format": "date"},
             },
             ["title"],
+        ),
+        read_only=False,
+        idempotent=False,
+    ),
+    _tool(
+        "list_upcoming_events",
+        "Próximos eventos",
+        "Eventos en curso o que empiezan en los próximos 30 días, ordenados por fecha (máximo 10).",
+        _schema(),
+        read_only=True,
+        idempotent=True,
+    ),
+    _tool(
+        "add_event",
+        "Crear evento",
+        "Crea un evento. Fecha AAAA-MM-DD; opcionales: hora HH:MM, hora de fin HH:MM, fecha de fin (varios días) y lugar.",
+        _schema(
+            {
+                "title": {"type": "string", "maxLength": 120},
+                "date": {"type": "string", "format": "date"},
+                "time": {"type": "string", "description": "HH:MM"},
+                "end_time": {"type": "string", "description": "HH:MM"},
+                "end_date": {"type": "string", "format": "date"},
+                "location": {"type": "string", "maxLength": 200},
+            },
+            ["title", "date"],
         ),
         read_only=False,
         idempotent=False,
@@ -231,6 +257,58 @@ def _add_reminder(db: Session, user_id: UUID, args: dict) -> dict:
     return {"ok": True, "id": str(task.id), "title": task.title, "date": _iso(getattr(task, "due_date", None))}
 
 
+def _clock(value: Any) -> time | None:
+    if value in (None, ""):
+        return None
+    try:
+        return datetime.strptime(str(value).strip(), "%H:%M").time()
+    except ValueError:
+        raise ValueError("La hora debe tener el formato HH:MM") from None
+
+
+def _hhmm(value: time | None) -> str | None:
+    return value.strftime("%H:%M") if value else None
+
+
+def _upcoming_events(db: Session, user_id: UUID, args: dict) -> dict:
+    today = today_local()
+    events = task_service.get_tasks(db, user_id, is_event=True, date_from=today, date_to=today + timedelta(days=30))
+    return {
+        "date": today.isoformat(),
+        "events": [
+            {
+                "id": str(e.id),
+                "title": e.title,
+                "category": e.label,
+                "date": _iso(e.due_date),
+                "time": _hhmm(e.due_time),
+                "end_date": _iso(e.end_date),
+                "end_time": _hhmm(e.end_time),
+                "location": e.location,
+            }
+            for e in events[:10]
+        ],
+    }
+
+
+def _add_event(db: Session, user_id: UUID, args: dict) -> dict:
+    title = _text(args.get("title"), "title", 120)
+    if args.get("date") in (None, ""):
+        raise ValueError("El argumento 'date' es obligatorio")
+    location = args.get("location")
+    data = TaskCreate(
+        title=title,
+        is_event=True,
+        due_date=_date(args["date"]),
+        due_time=_clock(args.get("time")),
+        end_time=_clock(args.get("end_time")),
+        end_date=_date(args["end_date"]) if args.get("end_date") else None,
+        location=_text(location, "location", 200) if location else None,
+    )
+    event = task_service.create_task(db, data, user_id)
+    return {"ok": True, "id": str(event.id), "title": event.title, "date": _iso(event.due_date)}
+
+
 def _finance_summary(db: Session, user_id: UUID, args: dict) -> dict:
     projection = calculate_projection(db, user_id, months=1)
     months = getattr(projection, "months", None) or (projection.get("months") if isinstance(projection, dict) else [])
@@ -353,6 +431,8 @@ _HANDLERS: dict[str, Callable[[Session, UUID, dict], dict]] = {
     "list_today_reminders": _today_reminders,
     "complete_reminder": _complete_reminder,
     "add_reminder": _add_reminder,
+    "list_upcoming_events": _upcoming_events,
+    "add_event": _add_event,
     "finance_summary": _finance_summary,
     "list_today_habits": _today_habits,
     "set_habit": _set_habit,

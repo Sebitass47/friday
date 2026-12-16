@@ -89,7 +89,7 @@ def _consent(params: dict, client_name: str, error: str = "", status: int = 200)
     hidden = "".join(f'<input type="hidden" name="{k}" value="{escape(params.get(k, ""))}">' for k in AUTH_PARAMS)
     return _page(f"""<h1>Conectar con FRIDAY</h1>
 <p><b>{escape(client_name)}</b> quiere acceder a tu cuenta para:</p>
-<ul><li>Ver y completar recordatorios y hábitos</li><li>Ver y crear notas</li><li>Ver el resumen de tus finanzas</li>
+<ul><li>Ver y completar recordatorios y hábitos</li><li>Ver y crear notas y eventos</li><li>Ver el resumen de tus finanzas</li>
 <li>Mandar mensajes al asistente, que puede registrar gastos y más</li></ul>
 <p>Autoriza solo si <b>tú</b> acabas de agregar este conector.</p>
 {f'<p class="e">{escape(error)}</p>' if error else ''}

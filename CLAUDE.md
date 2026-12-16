@@ -34,7 +34,7 @@ Dashboard personal central (solo con sesión; sin sesión `/` es la landing púb
 
 **Cards:**
 - **Finanzas del mes** — usa el mismo `CycleSummaryCard` que `/dashboard` (línea de saldo + desglose plegable) y muestra chips de "Pagos próximos" de tarjeta (≤7 días) entre la gráfica y el botón de desglose
-- **Recordatorios de hoy** — tareas con `due_date = hoy` que no están completadas
+- **Recordatorios de hoy** — tareas con `due_date = hoy`; se completan con el círculo desde la tarjeta (quedan tachadas hasta recargar; las recurrentes no se pueden desmarcar)
 - **Próximos 7 días** — eventos ordenados por fecha con badge relativo (Hoy / Mañana / Mié…)
 - **Notas recientes** — notas creadas hace menos de 7 días, mini-cards con color de fondo
 

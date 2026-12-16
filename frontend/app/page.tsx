@@ -4,14 +4,14 @@ import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import AppLayout from '@/components/layout/AppLayout'
 import {
-  getProjection, getAccounts, getTasks, getNotes, getHabits, toggleHabitLog, getMe,
+  getProjection, getAccounts, getTasks, getNotes, getHabits, toggleHabitLog, getMe, toggleTaskComplete,
   getExpenses, getIncomes, getMonthlyIncome, getLists, getStats,
 } from '@/lib/api'
 import type {
   MonthProjection, Account, Task, Note, Habit, User, Expense, Income, UserList, Stats,
 } from '@/lib/types'
 import {
-  DollarSign, CheckSquare, CalendarDays, StickyNote,
+  DollarSign, CheckSquare, Check, CalendarDays, StickyNote,
   CreditCard, Clock, ChevronRight, Target, ChevronLeft, ListChecks, BarChart3,
 } from 'lucide-react'
 import HabitsWeekTable from '@/components/HabitsWeekTable'
@@ -239,6 +239,12 @@ function HomePage() {
     toggleHabitLog(habitId, dateISO).catch(() => getHabits(habitWeekISO).then(setHabits))
   }
 
+  function toggleTask(task: Task) {
+    const set = (done: boolean) => setTasks(prev => prev.map(t => t.id === task.id ? { ...t, is_completed: done } : t))
+    set(!task.is_completed)
+    toggleTaskComplete(task.id).catch(() => set(task.is_completed))
+  }
+
   // ── Derived values from projection ────────────────────────────────────────
 
   const cycleHasIncome = hasIncome && currentCycle !== null
@@ -269,10 +275,12 @@ function HomePage() {
       .sort((a, b) => a.days - b.days)
   }, [accounts, thisMonth, thisYear])
 
+  // Ones ticked here stay in the list (struck through) until reload, so a mistap can be undone
   const todayTasks = useMemo(() =>
-    tasks.filter(t => t.due_date === todayISO() && !t.is_completed),
+    tasks.filter(t => t.due_date === todayISO()),
     [tasks]
   )
+  const pendingCount = todayTasks.filter(t => !t.is_completed).length
 
   const upcomingEvents = useMemo(() => {
     const today = new Date(); today.setHours(0, 0, 0, 0)
@@ -380,19 +388,29 @@ function HomePage() {
         {/* ── Tasks + Events ────────────────────────────────────────────────── */}
         {/* Tasks today */}
           <GCard isDark={isDark} className="xl:col-span-3 xl:order-1">
-            <SectionTitle isDark={isDark} icon={<CheckSquare size={14} />} label="Recordatorios de hoy" count={todayTasks.length} />
+            <SectionTitle isDark={isDark} icon={<CheckSquare size={14} />} label="Recordatorios de hoy" count={pendingCount} />
             {loading ? (
               <div className="space-y-2">{[1,2,3].map(i => <div key={i} className={shimmer} />)}</div>
             ) : todayTasks.length === 0 ? (
               <p className="text-sm py-2" style={{ color: isDark ? 'rgba(255,255,255,0.25)' : '#d1d5db' }}>Sin tareas para hoy 🎉</p>
             ) : (
               <div className="space-y-2.5">
-                {todayTasks.slice(0, 5).map(t => (
+                {todayTasks.slice(0, 5).map(t => {
+                  // a completed recurring task already moved to its next date: toggling again would complete that one
+                  const locked = t.is_completed && !!t.recurrence && t.recurrence !== 'none'
+                  return (
                   <div key={t.id} className="flex items-start gap-2.5 group">
-                    <div className="mt-0.5 w-4 h-4 rounded-full border flex-shrink-0 transition-colors"
-                      style={{ borderColor: isDark ? 'rgba(255,255,255,0.2)' : '#d1d5db' }} />
+                    {/* 36px touch target around the 18px circle */}
+                    <button type="button" onClick={() => toggleTask(t)} disabled={locked}
+                      aria-pressed={t.is_completed} aria-label={`${t.is_completed ? 'Desmarcar' : 'Completar'} ${t.title}`}
+                      className="-m-2 p-2 flex-shrink-0">
+                      <span className="w-[18px] h-[18px] rounded-full border flex items-center justify-center transition-colors"
+                        style={{ borderColor: t.is_completed ? 'var(--pos)' : isDark ? 'rgba(255,255,255,0.3)' : '#d1d5db' }}>
+                        {t.is_completed && <Check size={11} style={{ color: 'var(--pos)' }} />}
+                      </span>
+                    </button>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm truncate" style={{ color: txt(0.8) }}>{t.title}</p>
+                      <p className={`text-sm truncate ${t.is_completed ? 'line-through' : ''}`} style={{ color: txt(t.is_completed ? 0.35 : 0.8) }}>{t.title}</p>
                       {t.label && <span className="text-[10px]" style={{ color: txtMuted }}>{t.label}</span>}
                     </div>
                     {t.due_time && (
@@ -401,7 +419,8 @@ function HomePage() {
                       </span>
                     )}
                   </div>
-                ))}
+                  )
+                })}
                 {todayTasks.length > 5 && (
                   <button onClick={() => router.push('/recordatorios')}
                     className="text-xs flex items-center gap-1 transition-colors"

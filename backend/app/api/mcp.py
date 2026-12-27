@@ -89,7 +89,7 @@ def _consent(params: dict, client_name: str, error: str = "", status: int = 200)
     hidden = "".join(f'<input type="hidden" name="{k}" value="{escape(params.get(k, ""))}">' for k in AUTH_PARAMS)
     return _page(f"""<h1>Conectar con FRIDAY</h1>
 <p><b>{escape(client_name)}</b> quiere acceder a tu cuenta para:</p>
-<ul><li>Ver y completar recordatorios y hábitos</li><li>Ver y crear notas y eventos</li><li>Ver el resumen de tus finanzas</li>
+<ul><li>Ver, crear y editar recordatorios, eventos, notas y listas</li><li>Ver, marcar y editar hábitos</li><li>Ver tus finanzas y editar gastos e ingresos</li>
 <li>Mandar mensajes al asistente, que puede registrar gastos y más</li></ul>
 <p>Autoriza solo si <b>tú</b> acabas de agregar este conector.</p>
 {f'<p class="e">{escape(error)}</p>' if error else ''}
@@ -181,7 +181,7 @@ async def mcp(request: Request, db: Session = Depends(get_db)):
         return JSONResponse({"error": "invalid_token"}, status_code=401, headers={
             "WWW-Authenticate": f'Bearer resource_metadata="{oauth.BASE_URL}/.well-known/oauth-protected-resource"'})
     try:
-        msg = json.loads((await request.body())[:20_000])
+        msg = json.loads((await request.body())[:60_000])
         method, msg_id = msg.get("method"), msg.get("id")
         params = msg.get("params") or {}
         if not isinstance(params, dict):

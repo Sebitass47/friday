@@ -507,4 +507,6 @@ Todo va en el mismo repo/contenedores. No separar en microservicios.
 
 App operativa en `https://sebitass47.com` en un VPS con Docker Compose + nginx + Let's Encrypt; el deploy es automático con cada push a `main`.
 
+El nginx de producción incluye además `/etc/nginx/extra/*.conf`, montado desde una carpeta del servidor que no está en el repo, y se recarga cada 12 h para tomar certificados renovados. Un `.conf` inválido ahí impide que nginx arranque: valida con `nginx -t` antes de recargar.
+
 **El repo es público:** los datos del servidor (IP, acceso, endurecimiento, secretos, respaldos) viven en `CLAUDE.local.md`, que git ignora. No escribas aquí ni en ningún archivo versionado IPs, puertos, usuarios, rutas de llaves, ni nombres o cifras personales reales; usa ejemplos genéricos.
